@@ -60,7 +60,7 @@ fn paths_keep_symlinks_when_handed_over() {
 #[test]
 fn only_one_winc_waits_for_launches_and_gets_them() {
     let lock = AppLock::acquire().expect("拿到整个应用的锁");
-    assert!(AppLock::acquire().is_none(), "同时只有一个 winc 拿得到");
+    assert!(AppLock::acquire().is_none(), "同时只有一个 gazec 拿得到");
     // 锁被持有时把目标交给持有者，对方拒绝时自己打开。
     assert!(matches!(claim(|| Handoff::Accepted), Claim::Forwarded));
     assert!(matches!(claim(|| Handoff::Refused), Claim::Own(None)));
@@ -80,8 +80,8 @@ fn only_one_winc_waits_for_launches_and_gets_them() {
     for (targets, diffs, token) in [
         (vec![target("/p/q", None, None)], Vec::new(), None),
         (Vec::new(), Vec::new(), None),
-        (Vec::new(), Vec::new(), Some("winc-token")),
-        (Vec::new(), vec![diff], Some("winc-token")),
+        (Vec::new(), Vec::new(), Some("gazec-token")),
+        (Vec::new(), vec![diff], Some("gazec-token")),
     ] {
         let launch = Launch {
             targets,
@@ -124,7 +124,7 @@ fn only_one_winc_waits_for_launches_and_gets_them() {
         std::thread::sleep(std::time::Duration::from_millis(5));
         again = AppLock::acquire();
     }
-    assert!(again.is_some(), "放开以后别的 winc 能拿到");
+    assert!(again.is_some(), "放开以后别的 gazec 能拿到");
 }
 
 #[cfg(unix)]

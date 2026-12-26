@@ -6,7 +6,7 @@ use super::*;
 /// PNG 被删去，其他文件不动。
 #[test]
 fn each_image_is_saved_to_a_new_file_and_old_ones_are_removed() {
-    let dir = std::env::temp_dir().join(format!("winc paste {}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("gazec paste {}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let old = dir.join("old.png");

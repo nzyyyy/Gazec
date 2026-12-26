@@ -28,8 +28,6 @@ pub(super) mod startup;
 pub(super) mod title_bar;
 pub(super) mod wallpaper;
 pub(super) mod window;
-#[cfg(all(unix, not(target_os = "macos")))]
-mod window_icon;
 
 /// 下一帧画好以后执行的操作，见 [`App::paint_then`]。
 pub(in crate::app) type AfterPaint = Box<dyn FnOnce(&mut App)>;
@@ -52,7 +50,7 @@ pub(crate) struct FrameState {
     pub(in crate::app) frame_interval: Duration,
     /// 测量钩子的状态。
     pub(in crate::app) bench: Bench,
-    /// 帧日志（`WINC_FRAME_LOG`）。
+    /// 帧日志（`GAZEC_FRAME_LOG`）。
     frame_log: crate::frame_log::FrameLog,
     /// 已呈现的帧数，供测量钩子使用。
     pub(in crate::app) presented: usize,

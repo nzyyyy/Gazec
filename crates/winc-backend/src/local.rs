@@ -296,7 +296,7 @@ pub fn scratch_file(dir: &Path) -> std::io::Result<std::fs::File> {
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_nanos());
     let serial = NEXT.fetch_add(1, Ordering::Relaxed);
-    let path = dir.join(format!(".winc-{}-{stamp}-{serial}", std::process::id()));
+    let path = dir.join(format!(".gazec-{}-{stamp}-{serial}", std::process::id()));
     let mut options = std::fs::OpenOptions::new();
     options.read(true).write(true).create_new(true);
     #[cfg(unix)]
@@ -388,7 +388,7 @@ pub fn create_temporary(
     let mut last = None;
     for attempt in 0..8u32 {
         let suffix = random.hash_one((std::process::id(), attempt));
-        let temp = dir.join(format!(".{name}.winc-{suffix:016x}.tmp"));
+        let temp = dir.join(format!(".{name}.gazec-{suffix:016x}.tmp"));
         match options.open(&temp) {
             Ok(file) => return Ok((temp, file)),
             Err(e) if e.kind() == ErrorKind::AlreadyExists => last = Some(e),

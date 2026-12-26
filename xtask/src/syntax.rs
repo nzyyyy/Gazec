@@ -220,7 +220,7 @@ pub fn run(args: &[String]) -> Result<bool, String> {
     if args.iter().any(|a| a == "--bless") {
         let status = std::process::Command::new(env!("CARGO"))
             .args(["test", "-p", "winc-syntax", "--lib", "tests::snapshots"])
-            .env("WINC_SYNTAX_BLESS", "1")
+            .env("GAZEC_SYNTAX_BLESS", "1")
             .status()
             .map_err(|e| e.to_string())?;
         return Ok(status.success());

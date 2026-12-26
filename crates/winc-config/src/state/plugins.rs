@@ -619,10 +619,10 @@ impl State {
     }
 }
 
-// 项目插件决定沿用 `.winc/plugins/<id>` 命令槽，普通命令的批准不影响插件贡献。
+// 项目插件决定沿用 `.gazec/plugins/<id>` 命令槽，普通命令的批准不影响插件贡献。
 fn project_plugin_choices(state: &State) -> impl Iterator<Item = &(PathBuf, String)> {
     state.approved_commands.iter().filter(|(path, _)| {
         path.parent()
-            .is_some_and(|dir| dir.ends_with(".winc/plugins"))
+            .is_some_and(|dir| dir.ends_with(".gazec/plugins"))
     })
 }

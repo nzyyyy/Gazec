@@ -348,8 +348,8 @@ pub(in crate::app) fn font_weights(config: &Config) -> cpui_render::FontWeights 
 /// Markdown 正文的字体组（[`TERMINAL_FONT`]、[`PROSE_FONT`]）。
 pub(crate) fn font_set(config: &Config) -> FontSet {
     let [mut mono, ui, terminal] = font_specs(config);
-    // `WINC_FONT` 指定的字体文件排在编辑区字体的最前面，便于临时试用其他字体。
-    if let Some(path) = std::env::var_os("WINC_FONT") {
+    // `GAZEC_FONT` 指定的字体文件排在编辑区字体的最前面，便于临时试用其他字体。
+    if let Some(path) = std::env::var_os("GAZEC_FONT") {
         mono.insert(0, FontSpec::Path(path.into()));
     }
     mono.extend(preferred_mono());
@@ -437,13 +437,13 @@ pub(in crate::app) fn unusable_font(
 
 /// 返回启动时固定给窗口的主题。
 ///
-/// 配置中的设置优先，其次读取环境变量 `WINC_THEME=dark|light`；都没有时返回 `None`，由系统
+/// 配置中的设置优先，其次读取环境变量 `GAZEC_THEME=dark|light`；都没有时返回 `None`，由系统
 /// 决定（界面跟随系统外观，见 [`App::system_theme_changed`]）。
 pub(in crate::app) fn forced_theme(choice: &ThemeChoice) -> Option<Theme> {
     match choice {
         ThemeChoice::Dark => Some(Theme::Dark),
         ThemeChoice::Light => Some(Theme::Light),
-        ThemeChoice::Auto => match std::env::var("WINC_THEME").as_deref() {
+        ThemeChoice::Auto => match std::env::var("GAZEC_THEME").as_deref() {
             Ok("dark") => Some(Theme::Dark),
             Ok("light") => Some(Theme::Light),
             _ => None,

@@ -21,16 +21,16 @@ use winc_editor::goto::TargetPos;
 use crate::cli::{Diff, Merge, Target};
 
 /// 消息的第一行：协议名和版本。第 1 版不带激活令牌。
-const HELLO: &str = "winc-open 1\n";
+const HELLO: &str = "gazec-open 1\n";
 /// 带激活令牌的消息（第 2 版）的第一行，下一行是令牌。
-const HELLO_TOKEN: &str = "winc-open 2\n";
+const HELLO_TOKEN: &str = "gazec-open 2\n";
 /// 带要比较的文件的消息（第 3 版）的第一行，下一行是令牌（没有时为空行）。
-const HELLO_DIFF: &str = "winc-open 3\n";
+const HELLO_DIFF: &str = "gazec-open 3\n";
 /// 位置带范围的消息（第 4 版）的第一行，下一行是令牌（没有时为空行）。
-const HELLO_POS: &str = "winc-open 4\n";
+const HELLO_POS: &str = "gazec-open 4\n";
 
 /// 要求等待的消息（第 5 版）的第一行，下一行是令牌（没有时为空行）。
-const HELLO_WAIT: &str = "winc-open 5\n";
+const HELLO_WAIT: &str = "gazec-open 5\n";
 
 /// 把内容交给另一个 winc 的结果。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -182,7 +182,7 @@ pub(crate) fn private_file(name: &str, extension: &str) -> Option<PathBuf> {
         Some(dir)
     })?;
     // 测试使用另一套名字，避免把目标交给本机正在运行的 winc 并使其切换到前台。
-    let prefix = if cfg!(test) { "winc-test" } else { "winc" };
+    let prefix = if cfg!(test) { "gazec-test" } else { "gazec" };
     let path = dir.join(format!("{prefix}-{name}.{extension}"));
     // 只有套接字的路径受这个限制；锁文件等其他文件不受限，Windows 上的数据目录常常更长。
     let fits = extension != "sock" || path.as_os_str().len() <= LIMIT;
@@ -531,7 +531,7 @@ impl<S: Send + 'static> StreamPool<S> {
             let shared = pool.shared.clone();
             let handle = handle.clone();
             std::thread::Builder::new()
-                .name(format!("winc-instance-worker-{index}"))
+                .name(format!("gazec-instance-worker-{index}"))
                 .spawn(move || {
                     loop {
                         let stream = {
@@ -600,7 +600,7 @@ impl<S> Drop for StreamPool<S> {
 #[cfg(any(unix, windows))]
 fn hold<T: Send + 'static>(stream: T, answered: std::sync::mpsc::Receiver<bool>) {
     let _ = std::thread::Builder::new()
-        .name("winc-wait".into())
+        .name("gazec-wait".into())
         .spawn(move || {
             while answered.recv().is_ok() {}
             drop(stream);
@@ -754,7 +754,7 @@ mod imp {
                 },
             )?;
             std::thread::Builder::new()
-                .name("winc-instance".into())
+                .name("gazec-instance".into())
                 .spawn(move || {
                     for stream in listener.incoming() {
                         if stopped.load(Ordering::Relaxed) {
@@ -795,7 +795,7 @@ pub fn app_pipe_name() -> PathBuf {
 fn pipe_name(role: &str) -> PathBuf {
     let user = std::env::var("USERNAME").unwrap_or_default();
     // 测试使用另一套名字，避免把目标交给本机正在运行的 winc 并使其切换到前台。
-    let prefix = if cfg!(test) { "winc-test" } else { "winc" };
+    let prefix = if cfg!(test) { "gazec-test" } else { "gazec" };
     let tag = (winc_config::files::portable_dir())
         .map(|dir| format!("-{:016x}", crate::windows::path_tag(&dir)))
         .unwrap_or_default();
@@ -1088,7 +1088,7 @@ mod imp {
                 }
             })?;
             std::thread::Builder::new()
-                .name("winc-instance".into())
+                .name("gazec-instance".into())
                 .spawn(move || {
                     loop {
                         let connected = connect(&next);

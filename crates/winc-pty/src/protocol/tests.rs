@@ -49,7 +49,7 @@ fn to_helper() -> Vec<ToHelper> {
             env: vec![(b"PATH".to_vec(), b"/usr/bin".to_vec())],
             scrollback: 10_000,
             size,
-            integration: Some(b"/Users/a/Library/Application Support/winc/shell".to_vec()),
+            integration: Some(b"/Users/a/Library/Application Support/Gazec/shell".to_vec()),
             banner: Vec::new(),
             replay: b"\x1b[0;1mok\x1b[0m\r\n".to_vec(),
             record: Some("/tmp/记录/1".into()),
@@ -171,7 +171,7 @@ fn from_helper() -> Vec<FromHelper> {
                     exit: Some(-1),
                     duration: Some(12_400),
                     text: "cargo xtask test".into(),
-                    cwd: b"/Users/a/winc".to_vec(),
+                    cwd: b"/Users/a/gazec".to_vec(),
                 },
                 Block {
                     id: 2,

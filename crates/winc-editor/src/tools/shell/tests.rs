@@ -43,7 +43,7 @@ fn lsp_commands_use_formatter_environment_and_override_arguments() {
     let custom = fake_tool(&root.join("custom tools"), "server", "cat");
     let shell = Shell::with_vars(vec![
         ("PATH".into(), std::env::join_paths([bin]).unwrap()),
-        ("WINC_LSP_TEST".into(), "value".into()),
+        ("GAZEC_LSP_TEST".into(), "value".into()),
     ]);
     let command = shell.lsp_command("python", &root, None).unwrap();
     assert_eq!(command.get_program(), preferred);
@@ -73,7 +73,7 @@ fn lsp_commands_use_formatter_environment_and_override_arguments() {
     assert!(
         command
             .get_envs()
-            .any(|(name, value)| name == "WINC_LSP_TEST" && value == Some(OsStr::new("value")))
+            .any(|(name, value)| name == "GAZEC_LSP_TEST" && value == Some(OsStr::new("value")))
     );
     // 相对路径不按项目根目录解析：否则会运行各个项目自带的同名程序。
     assert_eq!(
@@ -92,12 +92,12 @@ fn lsp_commands_use_formatter_environment_and_override_arguments() {
         winc_i18n::t!("lsp-command-invalid", error = error.as_str())
     );
     let missing = shell
-        .lsp_command("python", &root, Some("/winc-missing/server"))
+        .lsp_command("python", &root, Some("/gazec-missing/server"))
         .unwrap_err();
     assert_eq!(missing.kind(), ErrorKind::NotFound);
     assert_eq!(
         missing.to_string(),
-        winc_i18n::t!("lsp-command-not-found", command = "/winc-missing/server")
+        winc_i18n::t!("lsp-command-not-found", command = "/gazec-missing/server")
     );
     // 错误说明直接显示在界面上，按界面语言写出。
     assert_eq!(
@@ -124,7 +124,7 @@ fn lsp_command_validation_only_reads_the_text() {
         Ok(())
     );
     assert_eq!(
-        validate_lsp_command("winc-missing-server", Path::new("/")),
+        validate_lsp_command("gazec-missing-server", Path::new("/")),
         Ok(())
     );
     assert_eq!(

@@ -130,12 +130,12 @@ fn a_folder_on_a_connected_host_opens_as_the_workspace() {
     app.edit_field(|field| field.insert("bad host"));
     assert_eq!(dialog(&app), (false, Some("主机名无效".to_owned()), None));
     // 超出端口范围时不能回退到默认端口。
-    app.open_connect_dialog("winc-test.invalid", "65536", false);
+    app.open_connect_dialog("gazec-test.invalid", "65536", false);
     let plan = app.form_plan(app.overlays.form_dialog.as_ref().unwrap());
     assert!(!plan.enabled);
     assert_eq!(plan.problem_in, Some(winc_layout::DialogPart::Second));
     // 连接失败：对话框留着，原因写在里面，改了可以再连。（测试环境中没有可上传的服务程序。）
-    app.open_connect_dialog("winc-test.invalid", "22022", true);
+    app.open_connect_dialog("gazec-test.invalid", "22022", true);
     let (enabled, problem, error) = dialog(&app);
     assert!(enabled && problem.is_none());
     assert!(error.is_some_and(|text| text.contains("缺少远端服务程序")));
@@ -239,14 +239,14 @@ fn a_folder_on_a_connected_host_opens_as_the_workspace() {
     assert_eq!(shown(&app).unwrap(), before.to_uppercase());
     assert!(app.notices.is_empty(), "{:?}", app.notices.text());
     // 那台主机上没有的工具：说明找不到。
-    let missing = "winc-no-such-formatter".to_owned();
+    let missing = "gazec-no-such-formatter".to_owned();
     app.config
         .format_commands
         .insert("rust".to_owned(), missing);
     app.format_active();
     app.wait_formatting();
     let notice = app.notices.take_text().unwrap();
-    assert!(notice.contains("winc-no-such-formatter"), "{notice}");
+    assert!(notice.contains("gazec-no-such-formatter"), "{notice}");
     app.config.format_commands.clear();
     assert!(app.run_action(Action::Undo));
     assert_eq!(shown(&app).unwrap(), before);
@@ -367,7 +367,7 @@ fn a_folder_on_a_connected_host_opens_as_the_workspace() {
     app.close_picker();
     // 相对于主目录的路径同样给出最近一级上级目录。
     app.open_remote_picker();
-    typed(&mut app, "app-remote-open:~/winc-no-such-folder/inner");
+    typed(&mut app, "app-remote-open:~/gazec-no-such-folder/inner");
     app.picker_accept();
     let home = std::env::var_os("HOME")
         .map(std::path::PathBuf::from)
@@ -375,7 +375,7 @@ fn a_folder_on_a_connected_host_opens_as_the_workspace() {
     let home = home.canonicalize().unwrap().display().to_string();
     let notice = app.notices.take_text().unwrap();
     assert!(
-        notice.contains(&format!("{home}/winc-no-such-folder/inner")),
+        notice.contains(&format!("{home}/gazec-no-such-folder/inner")),
         "{notice}"
     );
     assert_eq!(browsing(&app), Some(home));
@@ -526,7 +526,7 @@ fn clipboard_images_pasted_into_a_remote_terminal_are_sent_there_first() {
             .and_then(|t| t.strip_suffix("\x1b[201~"));
         inner.unwrap_or_else(|| panic!("{text:?}")).to_owned()
     };
-    let folder = cache.join("winc/paste");
+    let folder = cache.join("gazec/paste");
 
     // 剪贴板里只有图片：存为缓存目录中的 PNG，粘贴它在那台主机上的路径。
     let png = winc_editor::paste::encode_png(1, 1, &[255, 0, 0, 255]).unwrap();

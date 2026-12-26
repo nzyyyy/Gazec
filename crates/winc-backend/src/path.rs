@@ -24,10 +24,10 @@ use crate::remote::{self, Host, Shell};
 const BASE: [&str; 2] = ["dev", "null"];
 /// 虚拟根的固定前缀，其后是连接目标。Unix 上以 `:` 结尾：远端路径写作 `主机:/路径`。
 #[cfg(unix)]
-const PREFIX: &str = "winc-remote:";
+const PREFIX: &str = "gazec-remote:";
 /// 虚拟根的固定前缀，其后是连接目标。Windows 的设备名不能含 `:`，以 `-` 结尾。
 #[cfg(windows)]
-const PREFIX: &str = "winc-remote-";
+const PREFIX: &str = "gazec-remote-";
 
 /// 虚拟路径指向的位置：连接目标和远端主机上的路径。
 #[derive(Debug, Clone, PartialEq, Eq)]

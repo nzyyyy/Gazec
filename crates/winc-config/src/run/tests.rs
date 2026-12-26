@@ -6,7 +6,7 @@ use super::*;
 #[test]
 fn bad_entries_are_skipped_and_reported() {
     let (configs, _, problems) = parse_run_configs(
-        Path::new(".winc/run.json"),
+        Path::new(".gazec/run.json"),
         r#"{"configurations": [
             {"name": "ok", "command": "a"},
             {"name": "ok", "command": "b"},
@@ -38,7 +38,7 @@ fn the_template_is_valid_and_never_overwrites() {
     let (configs, _, problems) = load_run_configs(&root);
     assert_eq!(configs.len(), 1);
     assert_eq!(configs[0].cwd.as_deref(), Some("."));
-    assert_eq!(configs[0].command, "echo \"Hello from Winc\"");
+    assert_eq!(configs[0].command, "echo \"Hello from Gazec\"");
     assert!(problems.is_empty());
 
     std::fs::write(run_configs_path(&root), "{}").unwrap();
@@ -108,7 +108,7 @@ fn compound_tasks_resolve_parallel_sequence_and_detect_errors() {
         }
       ]
     }"#;
-    let (configs, _, problems) = parse_run_configs(Path::new(".winc/run.json"), source);
+    let (configs, _, problems) = parse_run_configs(Path::new(".gazec/run.json"), source);
     assert!(problems.is_empty(), "{problems:?}");
 
     fn names(stages: Vec<Vec<&RunConfig>>) -> Vec<Vec<&str>> {
@@ -133,7 +133,7 @@ fn compound_tasks_resolve_parallel_sequence_and_detect_errors() {
         { "name": "c", "dependsOn": ["ghost"] }
       ]
     }"#;
-    let (bad_configs, _, bad_problems) = parse_run_configs(Path::new(".winc/run.json"), bad);
+    let (bad_configs, _, bad_problems) = parse_run_configs(Path::new(".gazec/run.json"), bad);
     assert!(matches!(
         resolve_run_plan(&bad_configs, "a"),
         Err(RunPlanError::Cycle(_))

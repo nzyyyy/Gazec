@@ -104,7 +104,7 @@ const TEXTS: &[&str] = &[
     "x",
 ];
 
-/// 核对状态机在一次按键之后的不变量。环境变量 `WINC_VIM_SEEDS` 可以把种子数调大，用于开发时
+/// 核对状态机在一次按键之后的不变量。环境变量 `GAZEC_VIM_SEEDS` 可以把种子数调大，用于开发时
 /// 更长时间的随机测试。
 fn check_state(vim: &Vim, host: &TestHost, context: &str) {
     let text = &host.rope;
@@ -305,8 +305,8 @@ fn drive(seed: u64, steps: usize, common: &[Key]) -> (Duration, usize) {
         let suspended = vim.is_suspended();
         let was_confirming = vim.confirming().is_some();
         let undone = host.undone;
-        // 设置 `WINC_VIM_TRACE` 为种子时打印该种子的每个按键，便于重现失败。
-        if std::env::var("WINC_VIM_TRACE").is_ok_and(|trace| trace == seed.to_string()) {
+        // 设置 `GAZEC_VIM_TRACE` 为种子时打印该种子的每个按键，便于重现失败。
+        if std::env::var("GAZEC_VIM_TRACE").is_ok_and(|trace| trace == seed.to_string()) {
             println!("{step} {before_mode:?} {key} {:?}", host.selection);
         }
         let started = Instant::now();
@@ -367,7 +367,7 @@ fn drive(seed: u64, steps: usize, common: &[Key]) -> (Duration, usize) {
 #[test]
 fn random_keys_keep_the_state_machine_consistent() {
     let common = common_keys();
-    let seeds = std::env::var("WINC_VIM_SEEDS")
+    let seeds = std::env::var("GAZEC_VIM_SEEDS")
         .ok()
         .and_then(|n| n.parse().ok())
         .unwrap_or(20);

@@ -54,10 +54,10 @@ pub fn arg(root: &Path, path: &Path) -> String {
 /// 每个程序输出一行：[`FOUND`] 加上 `command -v` 的结果，找不到时为空。一个进程查完一批，
 /// 不必为每个程序各启动一次 shell。
 pub(crate) const FIND_PROGRAMS: &str =
-    r#"for n do printf 'winc-found:%s\n' "$(command -v -- "$n" 2>/dev/null)"; done"#;
+    r#"for n do printf 'gazec-found:%s\n' "$(command -v -- "$n" 2>/dev/null)"; done"#;
 
 /// [`FIND_PROGRAMS`] 输出的结果行的前缀：登录脚本可能先输出别的内容。
-const FOUND: &str = "winc-found:";
+const FOUND: &str = "gazec-found:";
 
 /// 从 [`FIND_PROGRAMS`] 的输出中依次取出 `count` 个程序的路径；`accept` 不接受的结果（别名、
 /// 函数、内建命令等）按找不到处理。结果行数不符时无法确定各行对应的程序，返回 `None`。

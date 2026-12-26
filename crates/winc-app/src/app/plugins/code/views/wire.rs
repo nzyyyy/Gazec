@@ -87,7 +87,7 @@ impl Lease {
             use std::os::unix::fs::PermissionsExt;
             builder.permissions(PermissionsExt::from_mode(0o700));
         }
-        let dir = builder.prefix("winc-view-").tempdir()?;
+        let dir = builder.prefix("gazec-view-").tempdir()?;
         let mut file = NamedTempFile::new_in(dir.path())?;
         let mut version = None;
         let bytes = if let Some(input) = input {

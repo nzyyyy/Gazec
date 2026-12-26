@@ -291,16 +291,8 @@ pub enum Setting {
     Updates,
     /// 「关于」页的「更新日志」：在阅读标签中打开，列出各版的更改。
     ReleaseNotes,
-    /// 「关于」页的官网链接。
-    Website,
     /// 「关于」页的源代码仓库（GitHub）链接。
     Repository,
-    /// 「关于」页的社区群组（Telegram）链接。
-    Community,
-    /// 「关于」页的 Discord 邀请链接。
-    Discord,
-    /// 「关于」页的赞助页链接。
-    Sponsor,
     /// 「关于」页的开源许可：许可证名称，链接到许可证全文。
     License,
     /// 界面字体。
@@ -582,7 +574,7 @@ pub enum Setting {
     DefaultApps,
     /// 打开全局配置文件（`config.json`）。
     OpenConfig,
-    /// 打开或新建当前项目的配置文件（`.winc/config.json`）。
+    /// 打开或新建当前项目的配置文件（`.gazec/config.json`）。
     OpenProjectConfig,
     /// 导出设置。
     ExportSettings,

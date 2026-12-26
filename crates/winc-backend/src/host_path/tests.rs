@@ -22,7 +22,7 @@ fn windows_paths_put_the_drive_first() {
     assert!(parse(b"/UNC/server").is_err());
 
     assert_eq!(wire(Path::new(r"C:\")), b"/C:");
-    assert_eq!(wire(Path::new(r"d:\Work\winc")), b"/D:/Work/winc");
+    assert_eq!(wire(Path::new(r"d:\Work\gazec")), b"/D:/Work/gazec");
     assert_eq!(wire(Path::new(r"\\?\C:\Users\me")), b"/C:/Users/me");
     assert_eq!(
         wire(Path::new(r"\\server\share\dir")),

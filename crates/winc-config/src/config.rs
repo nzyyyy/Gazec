@@ -461,7 +461,7 @@ pub struct Config {
     pub remote_git_identity: Option<bool>,
     /// 所有远端主机默认的安装目录（如 `~/.local/share/winc-server`），放服务程序和其下 `shell`
     /// 中的 shell 集成脚本，单台主机在 `remote.hosts` 中的 `serverDir` 优先；未设置时使用
-    /// `~/.winc-server`。
+    /// `~/.gazec-server`。
     pub remote_server_dir: Option<String>,
     /// 所有远端主机默认的环境变量，与单台主机在 `remote.hosts` 中的 `env` 合并，同名时以
     /// 单台主机的为准。
@@ -1321,7 +1321,7 @@ impl Config {
         out
     }
 
-    /// 读取 `root` 下的 `.winc/config.json`，采用格式化、文件及语言服务器的项目设置。
+    /// 读取 `root` 下的 `.gazec/config.json`，采用格式化、文件及语言服务器的项目设置。
     /// 插件设置由 [`Config::load_project_plugins`] 读取。
     ///
     /// 文件不存在时返回 `None`；文件存在但无法读取或解析时仅返回问题，不提供配置。
@@ -1444,7 +1444,7 @@ impl Config {
 
 /// 返回用户级配置文件的路径；无法确定用户目录时返回 `None`。
 ///
-/// - macOS：`~/Library/Application Support/winc/config.json`
+/// - macOS：`~/Library/Application Support/Gazec/config.json`
 /// - Linux：`$XDG_CONFIG_HOME/winc/config.json`，未设置时为 `~/.config/winc/config.json`
 /// - Windows：`%APPDATA%\winc\config.json`，未设置时使用 `HOME` 环境变量指向的目录；便携版放在
 ///   便携数据目录中（见 [`crate::files::portable_dir`]）
@@ -1462,9 +1462,9 @@ pub fn themes_dir() -> Option<PathBuf> {
     config_dir().map(|dir| dir.join("themes"))
 }
 
-/// 返回项目配置文件的路径：`root`（打开的目录）下的 `.winc/config.json`。
+/// 返回项目配置文件的路径：`root`（打开的目录）下的 `.gazec/config.json`。
 pub fn project_config_path(root: &Path) -> PathBuf {
-    root.join(".winc").join("config.json")
+    root.join(".gazec").join("config.json")
 }
 
 #[cfg(test)]

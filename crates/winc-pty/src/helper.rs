@@ -444,7 +444,7 @@ impl Helper {
                 Ok(Some(message)) => self.handle(message),
                 Ok(None) => return Ok(true),
                 Err(error) => {
-                    eprintln!("winc-pty: {error}");
+                    eprintln!("gazec-pty: {error}");
                     return Ok(false);
                 }
             }
@@ -954,7 +954,7 @@ fn record(tab: &Tab) {
         .and_then(|()| options.open(&partial)?.write_all(&bytes))
         .and_then(|()| std::fs::rename(&partial, path));
     if let Err(error) = result {
-        eprintln!("winc-pty: {}: {error}", path.display());
+        eprintln!("gazec-pty: {}: {error}", path.display());
     }
 }
 
@@ -963,7 +963,7 @@ fn remove(path: &std::path::Path) {
     if let Err(error) = std::fs::remove_file(path)
         && error.kind() != io::ErrorKind::NotFound
     {
-        eprintln!("winc-pty: {}: {error}", path.display());
+        eprintln!("gazec-pty: {}: {error}", path.display());
     }
 }
 
@@ -1259,9 +1259,9 @@ fn environment(env: Vec<(Vec<u8>, Vec<u8>)>) -> Vec<(Vec<u8>, Vec<u8>)> {
         b"WT_",
     ];
     // 集成脚本（以及 Windows 原生 shell 的环境加载）读取的设置。
-    const SCRIPT_VARS: &[&[u8]] = &[b"WINC_PROMPT", b"WINC_PYTHON", b"WINC_PYTHON_ENV"];
+    const SCRIPT_VARS: &[&[u8]] = &[b"GAZEC_PROMPT", b"GAZEC_PYTHON", b"GAZEC_PYTHON_ENV"];
     // 开出终端的应用的地址，终端中的 `winc --wait` 据此交给它打开。
-    const OWNER: &[u8] = b"WINC_TERMINAL";
+    const OWNER: &[u8] = b"GAZEC_TERMINAL";
     // 调试适配器为在终端中启动的 Node.js 程序指定的变量，程序据此连接适配器。
     const INSPECTOR: &[u8] = b"VSCODE_INSPECTOR_OPTIONS";
     const REPLACED: &[&[u8]] = &[
@@ -1277,7 +1277,7 @@ fn environment(env: Vec<(Vec<u8>, Vec<u8>)>) -> Vec<(Vec<u8>, Vec<u8>)> {
             !REPLACED.contains(&&key[..])
                 && !SESSION.contains(&&key[..])
                 && (!SESSION_PREFIXES.iter().any(|p| key.starts_with(p)) || key == INSPECTOR)
-                && (!key.starts_with(b"WINC_") || SCRIPT_VARS.contains(&&key[..]) || key == OWNER)
+                && (!key.starts_with(b"GAZEC_") || SCRIPT_VARS.contains(&&key[..]) || key == OWNER)
         })
         .collect();
     // 只声明编码的区域名：macOS 上是 `UTF-8`，其他系统上是 `C.UTF-8`。
@@ -1295,7 +1295,7 @@ fn environment(env: Vec<(Vec<u8>, Vec<u8>)>) -> Vec<(Vec<u8>, Vec<u8>)> {
     env.extend([
         (b"TERM".to_vec(), b"xterm-256color".to_vec()),
         (b"COLORTERM".to_vec(), b"truecolor".to_vec()),
-        (b"TERM_PROGRAM".to_vec(), b"winc".to_vec()),
+        (b"TERM_PROGRAM".to_vec(), b"gazec".to_vec()),
         (
             b"TERM_PROGRAM_VERSION".to_vec(),
             winc_version::VERSION.as_bytes().to_vec(),

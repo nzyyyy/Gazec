@@ -6,7 +6,7 @@ use super::*;
 fn malformed_or_unsigned_open_requests_are_ignored() {
     let mut terminal = crate::Terminal::new(80, 24, 0);
     let send = |terminal: &mut crate::Terminal, request: &str| {
-        terminal.feed(format!("\x1b]777;winc-open;{request}\x07").as_bytes());
+        terminal.feed(format!("\x1b]777;gazec-open;{request}\x07").as_bytes());
         assert!(terminal.take_events().is_empty(), "{request}");
     };
     send(&mut terminal, "nonce=secret;file;0;0;/a.rs");

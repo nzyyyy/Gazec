@@ -3,7 +3,7 @@
 //!
 //! zsh 换 `ZDOTDIR`，bash 用 `--rcfile`，fish 把 winc 的目录加到 `XDG_DATA_DIRS`。脚本编进辅助
 //! 进程，启动前内容不一致时重写；写不进去或不认识的 shell 不注入，只是没有命令块。每个 shell
-//! 另获一个随机数（`WINC_NONCE`，脚本读取后即删除），报告命令行时附带。Windows 上注入 WSL 发行版
+//! 另获一个随机数（`GAZEC_NONCE`，脚本读取后即删除），报告命令行时附带。Windows 上注入 WSL 发行版
 //! 的默认 shell（`inject_wsl`）以及 Git for Windows、MSYS2 中的 shell（`inject_msys`）。前者的脚本
 //! 经 `wslpath` 换算路径后读取，不在发行版内写入文件。
 
@@ -26,13 +26,13 @@ const WSL: &[(&str, &str)] = winc_pty::scripts::LAUNCH;
 /// 命令写成单行，避免换行符经 `wsl.exe` 的命令行传递时发生变化。脚本不可读时（如发行版未挂载
 /// Windows 磁盘）启动不带集成的 shell，终端仍可使用。
 #[cfg(windows)]
-const WSL_RUN: &str = r#"d=$(wslpath -u "$0" 2>/dev/null) && [ -r "$d/wsl.sh" ] && exec sh "$d/wsl.sh" "$d"; unset WINC_NONCE WINC_PYTHON; exec "${SHELL:-/bin/sh}" -l"#;
+const WSL_RUN: &str = r#"d=$(wslpath -u "$0" 2>/dev/null) && [ -r "$d/wsl.sh" ] && exec sh "$d/wsl.sh" "$d"; unset GAZEC_NONCE GAZEC_PYTHON; exec "${SHELL:-/bin/sh}" -l"#;
 
 /// 通过 `WSLENV` 从 Windows 传给发行版的环境变量：集成脚本用到的变量，以及程序据此判断终端能力的
 /// 变量。
 #[cfg(any(windows, test))]
 const WSL_ENV: &[u8] =
-    b"WINC_NONCE:WINC_PROMPT:WINC_PYTHON:COLORTERM:TERM_PROGRAM:TERM_PROGRAM_VERSION";
+    b"GAZEC_NONCE:GAZEC_PROMPT:GAZEC_PYTHON:COLORTERM:TERM_PROGRAM:TERM_PROGRAM_VERSION";
 
 /// 环境变量表，每项是（键，值）。
 type Env = Vec<(Vec<u8>, Vec<u8>)>;
@@ -89,8 +89,8 @@ pub fn inject_msys(
             args.extend(rest);
         }
         // 集成脚本只识别 Unix 布局的 Python 环境，这里的 shell 不自动加载。
-        take(env, b"WINC_PYTHON_ENV");
-        set(env, b"WINC_PYTHON", b"0".to_vec());
+        take(env, b"GAZEC_PYTHON_ENV");
+        set(env, b"GAZEC_PYTHON", b"0".to_vec());
     } else {
         args.extend(rest);
     }
@@ -118,7 +118,7 @@ fn prepare(
     };
     if let Err(error) = write_scripts(dir, scripts).and_then(|()| write_scripts(dir, PYTHON)) {
         eprintln!(
-            "winc-pty: 无法写入 shell 集成脚本（{}）：{error}",
+            "gazec-pty: 无法写入 shell 集成脚本（{}）：{error}",
             dir.display()
         );
         return None;
@@ -126,17 +126,17 @@ fn prepare(
     let nonce = match nonce() {
         Ok(nonce) => nonce,
         Err(error) => {
-            eprintln!("winc-pty: 无法生成 shell 集成的随机数：{error}");
+            eprintln!("gazec-pty: 无法生成 shell 集成的随机数：{error}");
             return None;
         }
     };
-    set(env, b"WINC_NONCE", nonce.clone().into_bytes());
+    set(env, b"GAZEC_NONCE", nonce.clone().into_bytes());
     let path = |relative: &str| [shown, b"/", relative.as_bytes()].concat();
 
     match name {
         b"zsh" => {
             if let Some(old) = take(env, b"ZDOTDIR") {
-                set(env, b"WINC_ZDOTDIR", old);
+                set(env, b"GAZEC_ZDOTDIR", old);
             }
             set(env, b"ZDOTDIR", path("zsh"));
         }
@@ -144,9 +144,9 @@ fn prepare(
             // 登录 shell 不读 --rcfile，改成非登录启动，脚本里替它读登录 shell 的文件。
             if *login {
                 *login = false;
-                set(env, b"WINC_BASH_LOGIN", b"1".to_vec());
+                set(env, b"GAZEC_BASH_LOGIN", b"1".to_vec());
             }
-            args.extend([b"--rcfile".to_vec(), path("bash/winc.bash")]);
+            args.extend([b"--rcfile".to_vec(), path("bash/gazec.bash")]);
         }
         _ => {
             let mut dirs = path("fish");
@@ -154,7 +154,7 @@ fn prepare(
             match take(env, b"XDG_DATA_DIRS") {
                 Some(old) => {
                     dirs.extend_from_slice(&old);
-                    set(env, b"WINC_XDG_DATA_DIRS", old);
+                    set(env, b"GAZEC_XDG_DATA_DIRS", old);
                 }
                 // 没设时用 fish 的默认值；winc 的目录加在前面，默认值仍然保留。
                 None => dirs.extend_from_slice(b"/usr/local/share:/usr/share"),
@@ -188,7 +188,7 @@ pub fn set_remote_nonce(command: &mut Vec<u8>) -> Option<String> {
     let nonce = match nonce() {
         Ok(nonce) => nonce,
         Err(error) => {
-            eprintln!("winc-pty: 无法生成 shell 集成的随机数：{error}");
+            eprintln!("gazec-pty: 无法生成 shell 集成的随机数：{error}");
             return None;
         }
     };
@@ -214,18 +214,18 @@ pub fn inject_wsl(
     let path = Path::new(&text);
     for scripts in [ZSH, BASH, FISH, PYTHON, WSL] {
         if let Err(error) = write_scripts(path, scripts) {
-            eprintln!("winc-pty: 无法写入 shell 集成脚本（{text}）：{error}");
+            eprintln!("gazec-pty: 无法写入 shell 集成脚本（{text}）：{error}");
             return None;
         }
     }
     let nonce = match nonce() {
         Ok(nonce) => nonce,
         Err(error) => {
-            eprintln!("winc-pty: 无法生成 shell 集成的随机数：{error}");
+            eprintln!("gazec-pty: 无法生成 shell 集成的随机数：{error}");
             return None;
         }
     };
-    set(env, b"WINC_NONCE", nonce.clone().into_bytes());
+    set(env, b"GAZEC_NONCE", nonce.clone().into_bytes());
     args.extend(
         ["--exec", "sh", "-c", WSL_RUN, &text]
             .iter()

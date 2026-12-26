@@ -132,9 +132,9 @@ fn a_project_turns_on_a_disabled_plugin_only_after_consent() {
         r#"{"id":"tool","name":"Tool","version":"1.0.0","winc":">=0.2.0"}"#,
     );
     let project = dir.join("project");
-    winc_backend::fs::create_dir_all(project.join(".winc")).unwrap();
+    winc_backend::fs::create_dir_all(project.join(".gazec")).unwrap();
     winc_backend::fs::write(
-        project.join(".winc/config.json"),
+        project.join(".gazec/config.json"),
         br#"{"plugins":{"active":{"tool":true}}}"#,
     )
     .unwrap();
@@ -150,7 +150,7 @@ fn a_project_turns_on_a_disabled_plugin_only_after_consent() {
     assert_eq!(notice.text, request);
     let old_id = notice.id;
     let previous = notice.action.clone().unwrap();
-    let config = project.join(".winc/config.json");
+    let config = project.join(".gazec/config.json");
     winc_backend::fs::write(&config, br#"{"plugins":{"active":{"tool":false}}}"#).unwrap();
     app.load_project_plugins();
     winc_backend::fs::write(&config, br#"{"plugins":{"active":{"tool":true}}}"#).unwrap();
@@ -171,7 +171,7 @@ fn a_project_turns_on_a_disabled_plugin_only_after_consent() {
     );
     app.open_notice_history();
     let mut rejected = app.state.clone();
-    let slot = app.editor.root().unwrap().join(".winc/plugins/tool");
+    let slot = app.editor.root().unwrap().join(".gazec/plugins/tool");
     rejected.approve_command_only(&slot, "off");
     app.notice_history_accept();
     assert!(app.plugin_on(0));
@@ -210,9 +210,9 @@ fn project_consent_notifies_pending_development_permissions() {
     )
     .unwrap();
     let project = dir.join("project");
-    winc_backend::fs::create_dir_all(project.join(".winc")).unwrap();
+    winc_backend::fs::create_dir_all(project.join(".gazec")).unwrap();
     winc_backend::fs::write(
-        project.join(".winc/config.json"),
+        project.join(".gazec/config.json"),
         br#"{"plugins":{"active":{"dev.tool":true}}}"#,
     )
     .unwrap();

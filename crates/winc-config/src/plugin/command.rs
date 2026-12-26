@@ -405,10 +405,12 @@ fn run_fields(item: &Json, name: String) -> Result<RunConfig, Issue> {
     })
 }
 
-/// 环境变量名是否以 Winc 保留的 `WINC_` 前缀开头，比较时忽略大小写。
+/// 同时保留 Gazec 和上游插件协议的环境变量前缀，比较时忽略大小写。
 fn reserved_env(name: &str) -> bool {
-    name.get(..5)
-        .is_some_and(|head| head.eq_ignore_ascii_case("WINC_"))
+    ["GAZEC_", "WINC_"].iter().any(|prefix| {
+        name.get(..prefix.len())
+            .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+    })
 }
 
 pub(super) fn environment(item: &Json) -> Result<Vec<(String, String)>, Issue> {
@@ -596,4 +598,13 @@ fn absolute_first_reports_variable_after_multibyte_prefix() {
     };
     let err = absolute_first("中${file:stem}/${file:path}", &scope).unwrap_err();
     assert!(matches!(err.reason, Reason::AbsoluteInside(ref v) if v == "${file:path}"));
+}
+
+#[test]
+fn plugin_environment_reserves_both_host_prefixes() {
+    assert!(reserved_env("GAZEC_PTY"));
+    assert!(reserved_env("GaZec_GIT_ASKPASS"));
+    assert!(reserved_env("winc_nonce"));
+    assert!(!reserved_env("GAZECX"));
+    assert!(!reserved_env("MY_GAZEC_VAR"));
 }

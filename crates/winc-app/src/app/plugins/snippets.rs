@@ -28,7 +28,7 @@ pub(crate) enum SnippetOrigin {
     Plugin,
     /// 配置目录下 `snippets` 中的片段文件。
     User,
-    /// 项目中 `.winc/snippets` 下的片段文件。
+    /// 项目中 `.gazec/snippets` 下的片段文件。
     Project,
 }
 

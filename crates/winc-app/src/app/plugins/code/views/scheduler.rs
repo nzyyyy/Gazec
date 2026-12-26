@@ -251,7 +251,7 @@ impl Views {
             return false;
         }
         std::thread::Builder::new()
-            .name("winc-view-read".into())
+            .name("gazec-view-read".into())
             .spawn(move || {
                 let _permit = permit;
                 run();

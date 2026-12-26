@@ -123,7 +123,7 @@ pub fn run() {
             return;
         }
         Ok(args) if args.version => {
-            println!("winc {}", winc_version::VERSION);
+            println!("gazec {}", winc_version::VERSION);
             return;
         }
         Ok(args) => args,
@@ -175,7 +175,7 @@ pub fn run() {
     app::remote::hosts::install(&config);
     // 语言可能由插件提供的问题等插件加载后再判断。
     for problem in problems.iter().filter(|p| p.language.is_none()) {
-        eprintln!("winc: {problem}");
+        eprintln!("gazec: {problem}");
     }
 
     // 非 UTF-8 文件按内容推测编码；内容很短、特征不足时参考用户的语言（简体中文倾向 GBK）。
@@ -209,7 +209,7 @@ pub fn run() {
     // 错误不再回到这个终端。
     let mut args = args;
     if let Err(message) = cli::check_inputs(&args) {
-        eprintln!("winc: {message}");
+        eprintln!("gazec: {message}");
         std::process::exit(1);
     }
     let failed = shell_command::report_unreadable(&mut args);
@@ -262,7 +262,7 @@ pub fn run() {
     // 记下启动时系统的环境变量，之后新建终端时据此判断哪些有变化。
     #[cfg(windows)]
     let _ = std::thread::Builder::new()
-        .name("winc-environment".to_owned())
+        .name("gazec-environment".to_owned())
         .spawn(winc_backend::local::environment);
 
     // 在打开文件、恢复现场和建立事件循环的同时读取主题目录并预加载字体。
@@ -270,13 +270,13 @@ pub fn run() {
     let theme_loader = {
         let dir = themes_dir.clone();
         std::thread::Builder::new()
-            .name("winc-themes-load".to_owned())
+            .name("gazec-themes-load".to_owned())
             .spawn(move || winc_theme::Themes::load(dir.as_deref()))
     };
     let font_loader = {
         let set = app::font_set(&config);
         std::thread::Builder::new()
-            .name("winc-fonts-load".to_owned())
+            .name("gazec-fonts-load".to_owned())
             .spawn(move || cpui_render::FontPreload::new(&set))
     };
 
@@ -286,13 +286,13 @@ pub fn run() {
         config.plugins_enabled == Some(true) && !args.one_off(),
     );
     for problem in &opened.problems {
-        eprintln!("winc: {problem}");
+        eprintln!("gazec: {problem}");
     }
     // `--wait` 给的全是打不开的目标（例如目录）时没有标签可等，窗口在命令行目标处理完之后
     // 不会自行退出，调用 winc 的程序（如 `git`）会一直等待。此时直接以失败状态退出。
     if args.wait && !args.stdin && args.diffs.is_empty() && editor.documents.is_empty() {
         eprintln!(
-            "winc: {}",
+            "gazec: {}",
             winc_i18n::t!("cmd-cli-wait-needs-openable-file")
         );
         std::process::exit(1);
@@ -363,7 +363,7 @@ pub fn run() {
         Ok(event_loop) => event_loop,
         Err(e) => {
             eprintln!(
-                "winc: {}",
+                "gazec: {}",
                 winc_i18n::t!("cmd-cli-event-loop-failed", error = e.to_string())
             );
             std::process::exit(1);
@@ -419,7 +419,7 @@ pub fn run() {
     };
     let themes = Arc::new(themes);
     for problem in &theme_problems {
-        eprintln!("winc: {problem}");
+        eprintln!("gazec: {problem}");
     }
 
     // 临时打开（`--wait`、`-`）和测量时只有这一个窗口：不记现场、不备份，新窗口没有可记录的状态。
@@ -442,7 +442,7 @@ pub fn run() {
     let fonts = match preloaded {
         Ok(preload) => app::font_system_from_preload(preload),
         Err(e) => {
-            eprintln!("winc: 无法初始化渲染：{e}");
+            eprintln!("gazec: 无法初始化渲染：{e}");
             std::process::exit(1);
         }
     };
@@ -527,7 +527,7 @@ pub fn run() {
     let run_error = event_loop.run_app(&mut winc).err();
     let failed = run_error.is_some() || winc.fails_on_exit();
     if let Some(e) = run_error {
-        eprintln!("winc: {e}");
+        eprintln!("gazec: {e}");
     }
     // 提前释放应用状态，确保会话、备份和单实例锁都在结束进程前完成收尾。PDF 的渲染线程可能
     // 还在运行，它们的临时文件在这里删除。

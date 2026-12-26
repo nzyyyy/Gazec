@@ -1,7 +1,7 @@
 //! 各语言的高亮快照：`languages/tests/<id>/` 中的每个输入文件对应一个 `.tokens` 快照。
 //!
 //! `?` 标出暂不比较的字符列。该范围之外的文字和着色仍须匹配。
-//! 设置环境变量 `WINC_SYNTAX_BLESS=1`（或运行 `cargo xtask syntax --bless`）重写快照。
+//! 设置环境变量 `GAZEC_SYNTAX_BLESS=1`（或运行 `cargo xtask syntax --bless`）重写快照。
 
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -80,7 +80,7 @@ pub(crate) fn snapshot(highlighter: &mut Highlighter, text: &str, expected: &str
 #[test]
 fn languages_match_their_snapshots() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("languages/tests");
-    let bless = std::env::var_os("WINC_SYNTAX_BLESS").is_some();
+    let bless = std::env::var_os("GAZEC_SYNTAX_BLESS").is_some();
     let mut dirs: Vec<_> = std::fs::read_dir(&root)
         .unwrap()
         .flatten()

@@ -1,7 +1,7 @@
 //! 系统文件关联文档图标的生成：输出 `crates/winc-app/assets/file-icons/*.svg`（大图与小图）
-//! 并渲染打包为 `release/windows/icons/*.ico`。
+//! 供 macOS 文档图标使用。
 //!
-//! 视觉风格与 Winc 自身保持一致：克制、留白、精细线条与柔和纸面，配色直接沿用
+//! 视觉风格与 Gazec 自身保持一致：克制、留白、精细线条与柔和纸面，配色直接沿用
 //! `crates/winc-theme/src/kinds.rs` 的浅色主题色板。所有字母与符号均用纯矢量 `<path>` 绘制，
 //! 不依赖系统字体，保证在各平台及 `winc-preview` 中的字形与对齐完全一致。
 
@@ -10,16 +10,10 @@ use std::path::Path;
 
 use crate::root;
 
-/// Windows 文档 `.ico` 中包含的图像边长（像素），与安装包及 macOS 文档图标的 40px 分界一致。
-const ICO_SIZES: [u32; 8] = [16, 20, 24, 32, 40, 48, 64, 256];
-
-/// 小图与大图的分界边长（像素）：不大于该尺寸时使用 `*-small.svg`。
-const SMALL_LIMIT: u32 = 40;
-
 /// 文档中央记号的种类。
 #[derive(Clone, Copy)]
 enum Emblem {
-    /// 通用文档：纸面中央直接放置精致的 Winc 丝带标志。
+    /// 通用文档：纸面中央直接放置精致的 Gazec 字形标志。
     Plain,
     /// 语言缩写字母（由内置矢量字形拼接）。
     Letters(&'static str),
@@ -37,7 +31,7 @@ struct Spec {
     emblem: Emblem,
 }
 
-/// 全部 29 种系统文档图标，与 `release/windows/installer.nsi` 及 `installer.wxs` 一一对应。
+/// 全部 29 种系统文档图标。
 const SPECS: &[Spec] = &[
     Spec {
         name: "c",
@@ -286,19 +280,14 @@ fn letters_svg(text: &str, color: &str, stroke_w: f32) -> String {
     out
 }
 
-/// Winc 丝带主轮廓与右侧蓝折面（原点对齐丝带几何中心 `(502.5, 563.5)`）。
-const WINC_RIBBON_BODY: &str = "M 178 448 C 174 425, 193 405, 219 400 C 253 391, 288 402, 301 429 C 316 464, 339 533, 357 579 L 424 447 C 440 413, 468 398, 504 397 C 547 395, 579 412, 595 445 C 612 481, 636 541, 655 586 L 710 467 C 722 440, 739 430, 759 433 C 790 435, 817 450, 825 474 C 830 487, 823 503, 817 517 L 754 658 C 737 700, 706 729, 664 730 C 618 733, 584 711, 565 671 C 546 628, 529 567, 513 523 L 455 654 C 435 703, 405 729, 364 730 C 318 733, 286 714, 267 679 C 246 640, 209 536, 182 464 C 179 457, 178 452, 178 448 Z";
-const WINC_RIBBON_FOLD: &str = "M 357 579 L 424 447 C 429 437, 435 430, 442 427 C 461 423, 479 442, 491 467 C 500 486, 507 506, 513 523 L 450 663 C 437 669, 422 667, 409 662 C 386 653, 371 618, 357 579 Z";
-const WINC_RIBBON_ACCENT: &str = "M 655 586 L 710 467 C 722 440, 739 430, 759 433 C 790 435, 817 450, 825 474 C 830 487, 823 503, 817 517 L 754 658 C 751 664, 744 667, 736 668 C 714 672, 696 661, 682 645 C 671 632, 662 608, 655 586 Z";
-
-/// 生成单个大图 SVG（`256×256`）：纯净对称纸张 + 克制矢量记号 + 底部精致石墨蓝 Winc 标志。
+/// 生成单个大图 SVG（`256×256`）：纯净对称纸张 + 克制矢量记号 + 底部精致石墨蓝 Gazec 标志。
 fn large_svg(spec: &Spec) -> String {
     let mut s = String::with_capacity(2800);
     let _ = writeln!(
         s,
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">"#,
     );
-    let _ = writeln!(s, "  <title>Winc {} document</title>", spec.name);
+    let _ = writeln!(s, "  <title>Gazec {} document</title>", spec.name);
     s.push_str(
         r##"  <defs>
     <linearGradient id="paper" x1="128" y1="14" x2="128" y2="242" gradientUnits="userSpaceOnUse">
@@ -318,18 +307,6 @@ fn large_svg(spec: &Spec) -> String {
       <stop offset="0" stop-color="#D4DBE5"/>
       <stop offset="1" stop-color="#B8C1CE"/>
     </linearGradient>
-    <linearGradient id="wincBody" x1="480" y1="397" x2="480" y2="731" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#353841"/>
-      <stop offset="1" stop-color="#1A1C22"/>
-    </linearGradient>
-    <linearGradient id="wincMid" x1="382" y1="548" x2="491" y2="583" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#4A4E59"/>
-      <stop offset="1" stop-color="#2B2E36"/>
-    </linearGradient>
-    <linearGradient id="wincAccent" x1="773" y1="437" x2="686" y2="668" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#7EA6FF"/>
-      <stop offset="1" stop-color="#2F5CF0"/>
-    </linearGradient>
     <clipPath id="page"><path d="M64 14h102l44 44v166a18 18 0 0 1-18 18H64a18 18 0 0 1-18-18V32a18 18 0 0 1 18-18z"/></clipPath>
   </defs>
   <path d="M64 19h102l44 44v166a18 18 0 0 1-18 18H64a18 18 0 0 1-18-18V37a18 18 0 0 1 18-18z" fill="#0F172A" opacity="0.05"/>
@@ -345,13 +322,11 @@ fn large_svg(spec: &Spec) -> String {
 
     match spec.emblem {
         Emblem::Plain => {
-            // 通用文档：中央直接放一枚精致克制的石墨蓝 Winc 丝带。
+            // 通用文档：中央直接放一枚精致克制的石墨蓝 Gazec 字形。
             let _ = writeln!(
                 s,
                 r#"  <g transform="translate(128 134) scale(0.132) translate(-502.5 -563.5)">
-    <path d="{WINC_RIBBON_BODY}" fill="url(#wincBody)"/>
-    <path d="{WINC_RIBBON_FOLD}" fill="url(#wincMid)"/>
-    <path d="{WINC_RIBBON_ACCENT}" fill="url(#wincAccent)"/>
+    <path d="M694 398a256 256 0 1 0 56 166H525" fill="none" stroke="teal" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
   </g>"#,
             );
         }
@@ -365,10 +340,8 @@ fn large_svg(spec: &Spec) -> String {
             s.push('\n');
             let _ = writeln!(
                 s,
-                r#"  <g transform="translate(128 212) scale(0.068) translate(-502.5 -563.5)">
-    <path d="{WINC_RIBBON_BODY}" fill="url(#wincBody)"/>
-    <path d="{WINC_RIBBON_FOLD}" fill="url(#wincMid)"/>
-    <path d="{WINC_RIBBON_ACCENT}" fill="url(#wincAccent)"/>
+                r#"  <g transform="translate(128 212) scale(0.049) translate(-502.5 -563.5)">
+    <path d="M694 398a256 256 0 1 0 56 166H525" fill="none" stroke="teal" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
   </g>"#,
             );
         }
@@ -382,10 +355,8 @@ fn large_svg(spec: &Spec) -> String {
             s.push('\n');
             let _ = writeln!(
                 s,
-                r#"  <g transform="translate(128 212) scale(0.068) translate(-502.5 -563.5)">
-    <path d="{WINC_RIBBON_BODY}" fill="url(#wincBody)"/>
-    <path d="{WINC_RIBBON_FOLD}" fill="url(#wincMid)"/>
-    <path d="{WINC_RIBBON_ACCENT}" fill="url(#wincAccent)"/>
+                r#"  <g transform="translate(128 212) scale(0.049) translate(-502.5 -563.5)">
+    <path d="M694 398a256 256 0 1 0 56 166H525" fill="none" stroke="teal" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
   </g>"#,
             );
         }
@@ -402,7 +373,7 @@ fn small_svg(spec: &Spec) -> String {
         s,
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">"#,
     );
-    let _ = writeln!(s, "  <title>Winc {} document, small</title>", spec.name);
+    let _ = writeln!(s, "  <title>Gazec {} document, small</title>", spec.name);
     s.push_str(
         r##"  <defs>
     <clipPath id="p"><path d="M7.5 1.5h12.5l6.5 6.5v20a2.5 2.5 0 0 1-2.5 2.5h-16.5a2.5 2.5 0 0 1-2.5-2.5v-24a2.5 2.5 0 0 1 2.5-2.5z"/></clipPath>
@@ -423,8 +394,7 @@ fn small_svg(spec: &Spec) -> String {
     match spec.emblem {
         Emblem::Plain => {
             s.push_str(
-                r##"  <path d="M10.2 14l2.2 6.2l3.1-5.2l3.1 5.2" fill="none" stroke="#242730" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18.6 20.2L21.2 14" fill="none" stroke="#3A66F5" stroke-width="2" stroke-linecap="round"/>
+                r##"  <path d="M19.5 14a5 5 0 1 0 1.5 3h-4" fill="none" stroke="#008880" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 "##,
             );
         }
@@ -448,19 +418,17 @@ fn small_svg(spec: &Spec) -> String {
     s
 }
 
-/// 生成全部文件关联 SVG 并渲染为 Windows `.ico`。
+/// 生成全部文件关联 SVG。
 ///
 /// 若 `preview` 为 `Some(path)`，同时输出一张包含浅色/深色背景对比的预览图到该路径。
 ///
 /// # Errors
 ///
-/// 写入 SVG、解析渲染或写入 `.ico`/预览图失败时返回原因。
+/// 写入 SVG、解析渲染或写入 预览图失败时返回原因。
 pub fn write(preview: Option<&Path>) -> Result<(), String> {
     let io = |e: std::io::Error| e.to_string();
     let svg_dir = root().join("crates/winc-app/assets/file-icons");
-    let ico_dir = root().join("release/windows/icons");
     std::fs::create_dir_all(&svg_dir).map_err(io)?;
-    std::fs::create_dir_all(&ico_dir).map_err(io)?;
 
     let mut rendered_preview = Vec::new();
 
@@ -477,21 +445,6 @@ pub fn write(preview: Option<&Path>) -> Result<(), String> {
         let large_pic = winc_preview::svg::load(&large_text, None, None)?;
         let small_pic = winc_preview::svg::load(&small_text, None, None)?;
 
-        let mut images = Vec::with_capacity(ICO_SIZES.len());
-        for size in ICO_SIZES {
-            let pic = if size <= SMALL_LIMIT {
-                &small_pic
-            } else {
-                &large_pic
-            };
-            let pixels = pic.render(size, size);
-            let png_bytes = encode_png(size, size, &pixels.rgba)?;
-            images.push((size, png_bytes));
-        }
-
-        let ico = encode_ico(&images);
-        std::fs::write(ico_dir.join(format!("{}.ico", spec.name)), ico).map_err(io)?;
-
         if preview.is_some() {
             rendered_preview.push((
                 large_pic.render(96, 96).rgba,
@@ -506,10 +459,9 @@ pub fn write(preview: Option<&Path>) -> Result<(), String> {
     }
 
     println!(
-        "已生成 {} 套文档图标（{} 个 SVG + {} 个 Windows .ico）",
+        "已生成 {} 套文档图标（{} 个 SVG）",
         SPECS.len(),
         SPECS.len() * 2,
-        SPECS.len(),
     );
     Ok(())
 }
@@ -525,28 +477,6 @@ fn encode_png(width: u32, height: u32, rgba: &[u8]) -> Result<Vec<u8>, String> {
         .and_then(|mut writer| writer.write_image_data(rgba))
         .map_err(|e| e.to_string())?;
     Ok(bytes)
-}
-
-/// 将若干 PNG 帧打包成 `.ico` 文件字节。
-fn encode_ico(images: &[(u32, Vec<u8>)]) -> Vec<u8> {
-    let count = images.len() as u16;
-    let mut ico = Vec::new();
-    ico.extend([0, 0, 1, 0]);
-    ico.extend(count.to_le_bytes());
-    let mut offset = 6 + 16 * images.len();
-    for (size, bytes) in images {
-        let dim = if *size >= 256 { 0 } else { *size as u8 };
-        ico.extend([dim, dim, 0, 0]);
-        ico.extend(1u16.to_le_bytes());
-        ico.extend(32u16.to_le_bytes());
-        ico.extend((bytes.len() as u32).to_le_bytes());
-        ico.extend((offset as u32).to_le_bytes());
-        offset += bytes.len();
-    }
-    for (_, bytes) in images {
-        ico.extend(bytes);
-    }
-    ico
 }
 
 /// 输出一张预览联系表（上半浅灰白底，下半深灰底），展示每套图标的 96px、32px 和 16px 效果。

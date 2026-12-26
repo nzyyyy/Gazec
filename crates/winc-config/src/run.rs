@@ -1,4 +1,4 @@
-//! 项目的运行配置：`root` 下的 `.winc/run.json`，由用户编辑，可以随仓库共享。
+//! 项目的运行配置：`root` 下的 `.gazec/run.json`，由用户编辑，可以随仓库共享。
 //!
 //! 文件内容来自项目仓库，不可信：这里只负责解析和校验，运行前是否询问用户由调用方决定（见
 //! [`RunConfig::approval`]）。
@@ -165,7 +165,7 @@ pub fn resolve_run_plan<'a>(
 
 /// 返回运行配置文件的路径。
 pub fn run_configs_path(root: &Path) -> PathBuf {
-    root.join(".winc").join("run.json")
+    root.join(".gazec").join("run.json")
 }
 
 /// 一个运行配置文件中可用的运行配置、调试配置和遇到的问题。
@@ -251,7 +251,7 @@ fn template(root: &Path, debug: Option<&str>) -> String {
     let note = t!("config-run-template-note");
     let mut commands = detect_commands(root);
     if commands.is_empty() {
-        commands.push(("example".to_owned(), "echo \"Hello from Winc\"".to_owned()));
+        commands.push(("example".to_owned(), "echo \"Hello from Gazec\"".to_owned()));
     }
     let items = commands.iter().map(|(name, command)| {
         let (name, command) = (string(name), string(command));

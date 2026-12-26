@@ -21,7 +21,7 @@ config-custom-theme-root-not-object = 主题文件的顶层应为对象，已忽
 config-custom-theme-unknown-base = base 中的内置主题「{ $value }」不存在，已忽略
 config-custom-theme-invalid-color = { $name } 应为 #RRGGBB 或 #RGB 格式的颜色，已忽略
 
-## 运行配置（.winc/run.json）。
+## 运行配置（.gazec/run.json）。
 
 config-run-read-failed = 无法读取（{ $error }），已忽略
 config-run-unsupported-key = 不支持字段 { $key }，已忽略
@@ -33,7 +33,7 @@ config-run-template-note = 每项需要 name 和 command（或 dependsOn）；ar
 config-debug-template-note = 调试配置的每项需要 name 和 type。去掉行首的斜杠即可使用这个示例。
 config-debug-draft-build = <构建带调试信息的程序的命令>
 config-debug-draft-program = <构建出的程序的路径>
-config-debug-draft-invalid = .winc/run.json 的内容有误，请改正后重试
+config-debug-draft-invalid = .gazec/run.json 的内容有误，请改正后重试
 
 ## 各项设置的值不符合要求时。
 
@@ -241,7 +241,7 @@ config-plugin-bad-nearest = { $key }查找的 { $value } 不是单个文件或�
 config-plugin-permission-variable = { $key }引用了 { $value }，权限中只能引用 { "${plugin:dir}" }
 config-plugin-plugin-dir-field = { $key }引用了 { "${plugin:dir}" }，只有「command」「args」和「cwd」可以引用它
 config-plugin-lookup-env = { $key }设置的 { $value } 会改变程序的查找或加载方式，需要 "process" 权限
-config-plugin-reserved-env = { $key }设置的 { $value } 以 "WINC_" 开头，该前缀由 Winc 保留
+config-plugin-reserved-env = { $key }设置的 { $value } 使用了保留前缀 "GAZEC_" 或 "WINC_"
 config-plugin-direct-arguments = { $key }的值 { $value } 带有参数，"shell": false 时只写程序，参数请写在「args」中
 config-plugin-uncovered-command = { $field }：权限未覆盖 { $command }
 config-plugin-save-conflict = 「{ $other }」为 { $value } 时不能使用{ $key }

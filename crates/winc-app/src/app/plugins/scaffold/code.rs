@@ -59,7 +59,7 @@ pub(super) fn files(id: &str, name: &str) -> Vec<(&'static str, String)> {
 fn overview(name: &str) -> String {
     format!(
         "# {name}\n\n\
-         A code plugin with its own page. The page is drawn by Winc from a list of nodes that \
+         A code plugin with its own page. The page is drawn by Gazec from a list of nodes that \
          `main.py` sends, and a button on the tab bar opens it.\n\n\
          ## Requirements\n\n\
          - Python 3 on the `PATH`\n\n\
@@ -75,7 +75,7 @@ fn overview(name: &str) -> String {
 
 /// 新插件的清单。`id` 已通过 [`winc_config::plugin::valid_id`]，无需转义。
 fn manifest(id: &str) -> String {
-    let version = winc_version::VERSION;
+    let version = winc_version::PLUGIN_API;
     format!(
         r#"{{
   "$schema": "{SCHEMA_URL}",
@@ -117,9 +117,9 @@ fn manifest(id: &str) -> String {
 }
 
 /// 主进程脚本。
-const MAIN: &str = r##""""Main process of a Winc code plugin.
+const MAIN: &str = r##""""Main process of a Gazec code plugin.
 
-Winc starts this script and exchanges JSON messages with it over stdin and stdout.
+Gazec starts this script and exchanges JSON messages with it over stdin and stdout.
 """
 import json
 import sys
@@ -147,7 +147,7 @@ def read_message():
 
 
 def send(method, params):
-    """Send one message to Winc with the same framing."""
+    """Send one message to Gazec with the same framing."""
     body = json.dumps({"jsonrpc": "2.0", "method": method, "params": params}).encode()
     sys.stdout.buffer.write(b"Content-Length: %d\r\n\r\n" % len(body) + body)
     sys.stdout.buffer.flush()
@@ -158,7 +158,7 @@ def render(page):
     greeting = state["settings"].get("greeting", "Hello")
     nodes = [
         {"type": "heading", "text": greeting},
-        {"type": "text", "text": "This page is drawn by Winc from the nodes below."},
+        {"type": "text", "text": "This page is drawn by Gazec from the nodes below."},
         {"type": "separator"},
         {"type": "text", "text": f"The button was clicked {state['count']} times."},
         {"type": "button", "id": "count", "text": "Count", "primary": True},

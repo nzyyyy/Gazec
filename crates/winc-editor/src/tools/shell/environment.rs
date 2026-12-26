@@ -21,10 +21,10 @@ const SHELL_TIMEOUT: Duration = Duration::from_secs(5);
 /// 环境输出前后的标记。
 ///
 /// `.zshrc` 等启动脚本可能打印其他内容，只取两个标记之间的部分。
-const MARKER: &str = "__WINC_ENVIRONMENT__";
+const MARKER: &str = "__GAZEC_ENVIRONMENT__";
 /// 需要排除的变量：`PWD`、`OLDPWD`、`SHLVL`、`_` 是 shell 自身的状态，
-/// `WINC_RESOLVING_ENVIRONMENT` 是本程序设置的标志，都不属于用户的环境配置。
-const SKIP: [&str; 5] = ["PWD", "OLDPWD", "SHLVL", "_", "WINC_RESOLVING_ENVIRONMENT"];
+/// `GAZEC_RESOLVING_ENVIRONMENT` 是本程序设置的标志，都不属于用户的环境配置。
+const SKIP: [&str; 5] = ["PWD", "OLDPWD", "SHLVL", "_", "GAZEC_RESOLVING_ENVIRONMENT"];
 
 /// 返回运行外部程序时使用的环境变量。
 ///
@@ -47,7 +47,7 @@ pub(super) fn resolve() -> Vars {
     match login_shell(&shell, SHELL_TIMEOUT) {
         Ok(vars) => vars,
         Err(e) => {
-            eprintln!("winc: 无法取得登录 shell 的环境（{e}），外部程序按默认的 PATH 找");
+            eprintln!("gazec: 无法取得登录 shell 的环境（{e}），外部程序按默认的 PATH 找");
             fallback()
         }
     }
@@ -63,7 +63,7 @@ fn login_shell(shell: &OsStr, timeout: Duration) -> Result<Vars, String> {
     let mut command = Command::new(shell);
     command
         .args(["-i", "-l", "-c", &script])
-        .env("WINC_RESOLVING_ENVIRONMENT", "1")
+        .env("GAZEC_RESOLVING_ENVIRONMENT", "1")
         .stderr(Stdio::null());
 
     // 没有输入，`process::run` 把标准输入接到空设备：`.zshrc` 中等待输入的提示会直接读到文件

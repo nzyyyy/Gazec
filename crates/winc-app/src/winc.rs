@@ -1300,7 +1300,7 @@ impl Winc {
         {
             Ok(fonts) => fonts,
             Err(e) => {
-                eprintln!("winc: 无法初始化渲染：{e}");
+                eprintln!("gazec: 无法初始化渲染：{e}");
                 return None;
             }
         };

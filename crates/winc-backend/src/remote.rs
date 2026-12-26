@@ -977,7 +977,7 @@ pub struct Ask {
 /// 远端的命令向用户提问时，服务进程交给它的 askpass 程序（服务进程自身）用来找到服务进程的
 /// 环境变量：Unix 上值是一个只有用户本人可以访问的套接字的路径，Windows 上是本机回环地址和
 /// 口令（见 [`answer_from_server`]）。
-pub const ASKPASS_SOCKET: &str = "WINC_ASKPASS_SOCKET";
+pub const ASKPASS_SOCKET: &str = "GAZEC_ASKPASS_SOCKET";
 
 impl Exec {
     /// 在虚拟根运行内部命令时沿用服务进程的工作目录。
@@ -1281,7 +1281,7 @@ fn control_path() -> Option<String> {
     let text = dir.to_str()?;
     let fits = text.len() + 1 + CONTROL_NAME < SOCKET_PATH_MAX;
     // `%` 在 `ControlPath` 中引出替换，目录本身的 `%` 写成 `%%`。
-    (fits && dir.is_dir()).then(|| format!("{}/winc-%C", text.replace('%', "%%")))
+    (fits && dir.is_dir()).then(|| format!("{}/gazec-%C", text.replace('%', "%%")))
 }
 
 /// 登录 `target` 的另一条 `ssh`（终端）复用已建立的连接所需的选项；该目标没有以可复用的

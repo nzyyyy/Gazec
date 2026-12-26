@@ -77,12 +77,12 @@ impl Client {
 
     /// 同 [`Client::start`]，辅助进程的环境另外加上 `vars`。
     pub fn start_with(vars: &[(&str, &str)]) -> Client {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_winc-pty"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_gazec-pty"))
             .envs(vars.iter().copied())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
-            .expect("启动 winc-pty");
+            .expect("启动 gazec-pty");
         let mut stdout = child.stdout.take().unwrap();
         let (tx, rx) = mpsc::channel();
         thread::spawn(move || {
@@ -223,7 +223,7 @@ impl Client {
         report
     }
 
-    /// 在标签 `tab` 里启动 `program`，环境里带一项 `WINC_SECRET` 用来检查它不会被带进 shell。
+    /// 在标签 `tab` 里启动 `program`，环境里带一项 `GAZEC_SECRET` 用来检查它不会被带进 shell。
     pub fn spawn(&mut self, tab: u16, program: &str, args: &[&str]) {
         self.send(ToHelper::Spawn {
             tab,
@@ -233,7 +233,7 @@ impl Client {
             cwd: b"/".to_vec(),
             env: vec![
                 (b"PATH".to_vec(), b"/usr/bin:/bin".to_vec()),
-                (b"WINC_SECRET".to_vec(), b"1".to_vec()),
+                (b"GAZEC_SECRET".to_vec(), b"1".to_vec()),
                 (b"TERM".to_vec(), b"dumb".to_vec()),
             ],
             scrollback: 100,

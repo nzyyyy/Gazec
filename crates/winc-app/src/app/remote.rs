@@ -626,7 +626,7 @@ fn resolve(target: &Target, folder: &str, abort: &remote::Abort) -> std::io::Res
         false => Exec::new("sh")
             .arg("-c")
             .arg(RESOLVE)
-            .arg("winc")
+            .arg("gazec")
             .arg(folder),
     };
     let output = remote::exec(&home, &exec, &|| abort.is_aborted())?;

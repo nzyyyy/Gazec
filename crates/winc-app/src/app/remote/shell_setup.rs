@@ -125,7 +125,7 @@ fn detect_shells(connection: &Connection) -> Vec<ShellChoice> {
     let mut exec = Exec::new("sh")
         .arg("-c")
         .arg(shells::REMOTE_DETECT)
-        .arg("winc");
+        .arg("gazec");
     for path in shells::remote_candidates() {
         exec = exec.arg(path);
     }
@@ -195,7 +195,7 @@ impl HostShells {
         let mut exec = Exec::new("sh")
             .arg("-c")
             .arg(winc_pty::scripts::REMOTE_INSTALL)
-            .arg("winc")
+            .arg("gazec")
             .arg(root);
         for (name, content) in winc_pty::scripts::remote() {
             exec = exec.arg(name).arg(content.as_ref());

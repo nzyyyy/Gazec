@@ -22,12 +22,12 @@ pub fn reveal_in_file_manager(path: &Path) -> io::Result<()> {
     }
     let path = std::path::absolute(path)?;
     std::thread::Builder::new()
-        .name("winc-reveal".to_owned())
+        .name("gazec-reveal".to_owned())
         .spawn(move || {
             if select(&path).is_err() {
                 let folder = path.parent().unwrap_or(&path);
                 if let Err(e) = crate::system::open_with_default_app(folder) {
-                    eprintln!("winc: 无法打开文件管理器：{e}");
+                    eprintln!("gazec: 无法打开文件管理器：{e}");
                 }
             }
         })

@@ -108,7 +108,7 @@ pub fn run_file_dialog(task: impl FnOnce() + Send + 'static) -> bool {
     let tx = WORKER.get_or_init(|| {
         let (tx, rx) = mpsc::channel::<Job>();
         let _ = std::thread::Builder::new()
-            .name("winc-file-dialog".into())
+            .name("gazec-file-dialog".into())
             .spawn(move || {
                 // SAFETY: 本线程专用 STA，持有基础引用计数 1，进程退出前不反初始化。
                 let _ = unsafe {

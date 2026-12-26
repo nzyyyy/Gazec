@@ -8,7 +8,7 @@ struct Temp(PathBuf);
 impl Temp {
     fn new(name: &str) -> Self {
         let path =
-            std::env::temp_dir().join(format!("winc-pty-python-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("gazec-pty-python-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&path).unwrap();
         Self(path)
     }
@@ -43,13 +43,13 @@ fn an_environment_the_user_did_not_allow_is_left_alone() {
     t.venv(".venv");
     let mut env = vec![
         (b"Path".to_vec(), b"C:\\Windows".to_vec()),
-        (b"WINC_PYTHON".to_vec(), b"0".to_vec()),
+        (b"GAZEC_PYTHON".to_vec(), b"0".to_vec()),
     ];
     t.activate(br"C:\Windows\System32\cmd.exe", &[], &mut env);
     assert_eq!(value(&env, b"PATH"), Some(&b"C:\\Windows"[..]));
     assert_eq!(value(&env, b"VIRTUAL_ENV"), None);
     // 原生 shell 没有集成脚本删除这个变量，由辅助进程删除。
-    assert_eq!(value(&env, b"WINC_PYTHON"), None);
+    assert_eq!(value(&env, b"GAZEC_PYTHON"), None);
 }
 
 /// 用户为项目选择的环境（虚拟环境或 conda 环境）取代启动目录中的环境，已有同类的活动环境时也换上。
@@ -82,7 +82,7 @@ fn the_chosen_environment_replaces_the_one_in_the_folder() {
         let mut env = vec![
             (b"PATH".to_vec(), b"C:\\Windows".to_vec()),
             (key.to_vec(), b"C:\\old".to_vec()),
-            (b"WINC_PYTHON_ENV".to_vec(), root_text.as_bytes().to_vec()),
+            (b"GAZEC_PYTHON_ENV".to_vec(), root_text.as_bytes().to_vec()),
         ];
         t.activate(b"cmd.exe", &[], &mut env);
         let mut path: Vec<String> = (dirs.iter())
@@ -92,6 +92,6 @@ fn the_chosen_environment_replaces_the_one_in_the_folder() {
         assert_eq!(value(&env, b"PATH"), Some(path.join(";").as_bytes()));
         assert_eq!(value(&env, key), Some(root_text.as_bytes()));
         assert_eq!(value(&env, name), Some(shown));
-        assert_eq!(value(&env, b"WINC_PYTHON_ENV"), None);
+        assert_eq!(value(&env, b"GAZEC_PYTHON_ENV"), None);
     }
 }

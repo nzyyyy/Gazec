@@ -53,7 +53,7 @@ fn rename_with_retry(from: &Path, to: &Path) -> io::Result<()> {
 }
 
 /// 插件目录中临时目录名称的前缀：克隆的仓库和安装时的中间内容。
-pub(crate) const TEMP_PREFIX: &str = "~winc-plugin-";
+pub(crate) const TEMP_PREFIX: &str = "~gazec-plugin-";
 
 /// 插件目录中名为 `name` 的文件夹是否按插件读取：安装用的临时目录和以点开头的隐藏文件夹
 /// （例如版本库的元数据）不是插件。
@@ -61,10 +61,10 @@ pub(crate) fn holds_plugin(name: &std::ffi::OsStr) -> bool {
     let name = name.to_string_lossy();
     !name.starts_with(TEMP_PREFIX) && !name.starts_with('.')
 }
-const TEMP_LOCK: &str = ".winc-lock";
+const TEMP_LOCK: &str = ".gazec-lock";
 /// 替换插件期间写在临时目录中的标记，内容是被替换的插件文件夹名。异常退出后清理临时目录时，
 /// 插件文件夹已移入临时目录而新版本尚未移入的，据此放回旧版本。内容为空时保留临时目录。
-const KEEP_MARKER: &str = ".winc-keep";
+const KEEP_MARKER: &str = ".gazec-keep";
 
 /// 替换期间临时目录中旧版本插件文件夹的名称。
 const PREVIOUS: &str = "previous";
@@ -231,7 +231,7 @@ pub(super) fn remove_temp_dir(path: &Path) {
     if let Err(error) = fs::remove_all(path)
         && !fs::is_absent(&error)
     {
-        eprintln!("winc: {error}");
+        eprintln!("gazec: {error}");
     }
 }
 
@@ -355,7 +355,7 @@ fn inspect_zip(zip: &Archive<'_>, prefix: &str) -> Result<Plugin, String> {
         .ok_or_else(invalid)?
         .map_err(|_| invalid())?;
     let manifest = std::str::from_utf8(&manifest).map_err(|_| invalid())?;
-    let mut plugin = Plugin::parse(manifest, winc_version::VERSION)?;
+    let mut plugin = Plugin::parse(manifest, winc_version::PLUGIN_API)?;
     let locales = locales::load_locales_from_zip(zip, prefix);
     plugin.apply_locales(&locales, crate::current_locale());
     Ok(plugin)
@@ -707,7 +707,7 @@ pub(super) fn make_executable(path: &Path) -> std::io::Result<()> {
 }
 
 /// 插件目录中的锁文件：安装、更新、移除和清理临时目录时独占，读取插件目录时共享。
-const PLUGINS_LOCK: &str = ".winc-plugin-lock";
+const PLUGINS_LOCK: &str = ".gazec-plugin-lock";
 
 /// 读取插件目录 `root` 时持有的共享锁，等到正在进行的安装、更新或移除结束，不会读到替换到一半
 /// 的插件目录。还没有锁文件时（从未在此安装过插件）不锁定。

@@ -132,11 +132,11 @@ fn a_credential_is_stored_only_when_the_user_chose_to_remember() {
 ///
 /// 使用测试程序同一构建目录中的 winc，需要先运行 `cargo build`；没有 `git` 或 winc 时跳过。
 #[test]
-#[ignore = "依赖已构建的 winc 程序，手动运行"]
+#[ignore = "依赖已构建的 gazec 程序，手动运行"]
 fn git_stores_and_reuses_a_credential_through_the_helper() {
     use std::process::{Command, Stdio};
 
-    let name = format!("winc{}", std::env::consts::EXE_SUFFIX);
+    let name = format!("gazec{}", std::env::consts::EXE_SUFFIX);
     let Some(program) = std::env::current_exe()
         .ok()
         .and_then(|test| Some(test.parent()?.parent()?.join(name)))

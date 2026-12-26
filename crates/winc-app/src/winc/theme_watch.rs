@@ -34,7 +34,7 @@ impl ThemeWatcher {
         let stop = Arc::clone(&stopping);
         let notify = wake.clone();
         let worker = thread::Builder::new()
-            .name("winc-themes".to_owned())
+            .name("gazec-themes".to_owned())
             .spawn(move || {
                 let watch = || -> notify::Result<()> {
                     let dir = std::path::absolute(dir)?;
@@ -81,7 +81,7 @@ impl ThemeWatcher {
                             &mut watched,
                             RecursiveMode::NonRecursive,
                         ) {
-                            eprintln!("winc: {error}");
+                            eprintln!("gazec: {error}");
                         }
                         let started = Instant::now();
                         let loaded = Box::new(Themes::load(Some(&dir)));
@@ -96,7 +96,7 @@ impl ThemeWatcher {
                     Ok(())
                 };
                 if let Err(error) = watch() {
-                    eprintln!("winc: {error}");
+                    eprintln!("gazec: {error}");
                 }
             })?;
         Ok(Self {
@@ -182,7 +182,7 @@ impl Winc {
         {
             match ThemeWatcher::start(dir, proxy) {
                 Ok(watcher) => self.theme_watcher = Some(watcher),
-                Err(error) => eprintln!("winc: {error}"),
+                Err(error) => eprintln!("gazec: {error}"),
             }
         }
     }
@@ -223,7 +223,7 @@ impl Winc {
         problems.dedup();
         if self.theme_problems != problems {
             for problem in &problems {
-                eprintln!("winc: {problem}");
+                eprintln!("gazec: {problem}");
             }
             if !problems.is_empty() && !self.windows.is_empty() {
                 let target = self

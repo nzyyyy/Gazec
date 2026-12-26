@@ -464,7 +464,7 @@ impl App {
             return;
         };
         let _ = std::thread::Builder::new()
-            .name("winc-terminal-link".into())
+            .name("gazec-terminal-link".into())
             .spawn(move || {
                 let is_dir = winc_backend::fs::is_dir(&path);
                 let _ = proxy.send_event(crate::app::UserEvent::TerminalLinkResolved(path, is_dir));

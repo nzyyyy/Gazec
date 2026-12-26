@@ -2,7 +2,7 @@
 //! （`installer`）检查新版本，下载核对后安装。其他安装方式（deb、rpm、Arch 包、Windows 便携版）
 //! 同样检查，找到新版本时只提醒，由下载页或包管理器取得（[`Delivery`]）。
 //!
-//! 更新通道和 EdDSA 公钥在构建时由 `WINC_UPDATE_CHANNELS`、`WINC_UPDATE_PUBLIC_KEY` 给出，两者
+//! 更新通道和 EdDSA 公钥在构建时由 `GAZEC_UPDATE_CHANNELS`、`GAZEC_UPDATE_PUBLIC_KEY` 给出，两者
 //! 都有才启用；应用在启动后 [`FIRST_CHECK`]、之后每隔 [`CHECK_INTERVAL`] 检查一次。用户选择
 //! 状态栏的提示后才下载（[`install`]），核对长度和签名后提示重新启动（[`restart`]）。
 
@@ -134,8 +134,8 @@ pub fn start(
     state: impl Fn(UpdateState) + Send + Sync + 'static,
     tick: impl Fn() + Send + 'static,
 ) -> bool {
-    let feeds = feeds(option_env!("WINC_UPDATE_CHANNELS").unwrap_or_default());
-    let Some(key) = option_env!("WINC_UPDATE_PUBLIC_KEY").and_then(public_key) else {
+    let feeds = feeds(option_env!("GAZEC_UPDATE_CHANNELS").unwrap_or_default());
+    let Some(key) = option_env!("GAZEC_UPDATE_PUBLIC_KEY").and_then(public_key) else {
         return false;
     };
     if feeds.is_empty() {
@@ -199,11 +199,11 @@ pub fn delivery() -> Option<Delivery> {
 )]
 fn from_pacman() -> bool {
     cfg!(unix)
-        && std::env::current_exe().is_ok_and(|exe| exe == Path::new("/usr/bin/winc"))
+        && std::env::current_exe().is_ok_and(|exe| exe == Path::new("/usr/bin/gazec"))
         && std::fs::read_dir("/var/lib/pacman/local").is_ok_and(|entries| {
             entries
                 .flatten()
-                .any(|entry| entry.file_name().to_string_lossy().starts_with("winc-"))
+                .any(|entry| entry.file_name().to_string_lossy().starts_with("gazec-"))
         })
 }
 
@@ -293,7 +293,7 @@ pub fn install() {
         match result {
             Ok(_) => report(UpdateState::Ready(item.version)),
             Err(e) => {
-                eprintln!("winc: 无法安装更新 {}：{e}", item.version);
+                eprintln!("gazec: 无法安装更新 {}：{e}", item.version);
                 report(UpdateState::InstallFailed(e));
             }
         }

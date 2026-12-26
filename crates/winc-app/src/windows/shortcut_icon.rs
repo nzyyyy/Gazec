@@ -56,7 +56,7 @@ pub fn sync_shortcut_icon(dir: &Path) {
 
     let file = dir.join(ICON_FILE);
     let spawned = std::thread::Builder::new()
-        .name("winc-shortcut-sync".to_owned())
+        .name("gazec-shortcut-sync".to_owned())
         .spawn(move || {
             // SAFETY: 本线程尚未初始化 COM，成功后在线程结束前调用一次 `CoUninitialize` 配对。
             if unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_err() {

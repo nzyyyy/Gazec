@@ -85,7 +85,7 @@ fn remote_local_folders_are_normalised_and_checked() {
 #[test]
 fn project_configs_accept_format_and_file_settings_and_reject_editor_settings() {
     let (config, problems) = Config::parse_at(
-        Path::new(".winc/config.json"),
+        Path::new(".gazec/config.json"),
         r#"{
                 "format": { "onSave": true, "commands": { "TypeScript": "biome format --stdin-file-path={file}" } },
                 "files": { "exclude": ["**/.vscode", 3] },
@@ -113,7 +113,7 @@ fn project_configs_accept_format_and_file_settings_and_reject_editor_settings() 
         expected
     );
     assert!(
-        !Config::parse_at(Path::new(".winc/config.json"), "[]", true)
+        !Config::parse_at(Path::new(".gazec/config.json"), "[]", true)
             .1
             .is_empty()
     );
@@ -121,7 +121,7 @@ fn project_configs_accept_format_and_file_settings_and_reject_editor_settings() 
     let dir = std::env::temp_dir().join(format!("winc-project-config-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     assert!(Config::load_project(&dir).is_none());
-    std::fs::create_dir_all(dir.join(".winc")).unwrap();
+    std::fs::create_dir_all(dir.join(".gazec")).unwrap();
     std::fs::write(
         project_config_path(&dir),
         r#"{"format": {"onSave": false}}"#,
@@ -283,7 +283,7 @@ fn configs_are_read_as_jsonc_and_comments_are_kept_aside_when_writing() {
     assert_eq!(config.save_to(&path, &config).unwrap().backup, None);
 
     let (project, problems) = Config::parse_at(
-        Path::new(".winc/config.json"),
+        Path::new(".gazec/config.json"),
         "{\n  // 团队用的\n  \"format\": {\"onSave\": true,},\n}",
         true,
     );
@@ -625,8 +625,10 @@ fn configuration_diagnostics_hide_malformed_credential_values() {
 
 #[test]
 fn saving_server_settings_preserves_other_servers_and_reports_same_entry_conflicts() {
-    let dir =
-        std::env::temp_dir().join(format!("winc-server-settings-merge-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "gazec-server-settings-merge-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("config.json");
     let base = Config::parse(r#"{"lsp":{"servers":{"gopls":{}}}}"#).0;
@@ -722,7 +724,7 @@ fn command_writes_do_not_replace_unreadable_raw_entries() {
 fn remote_default_server_dir_and_env_round_trip() {
     let text = r#"{
         "remote": {
-            "serverDir": "  ~/.local/share/winc-server  ",
+            "serverDir": "  ~/.local/share/gazec-server  ",
             "env": {
                 "HTTP_PROXY": "http://127.0.0.1:7890",
                 "BAD=NAME": "ignored"
@@ -732,7 +734,7 @@ fn remote_default_server_dir_and_env_round_trip() {
     let (config, problems) = Config::parse(text);
     assert_eq!(
         config.remote_server_dir.as_deref(),
-        Some("~/.local/share/winc-server")
+        Some("~/.local/share/gazec-server")
     );
     assert_eq!(
         config.remote_env.get("HTTP_PROXY").map(String::as_str),

@@ -6,25 +6,25 @@ shell=${shell:-/bin/sh}
 case ${shell##*/} in
 zsh)
     if [ -n "${ZDOTDIR+x}" ]; then
-        export WINC_ZDOTDIR="$ZDOTDIR"
+        export GAZEC_ZDOTDIR="$ZDOTDIR"
     fi
     export ZDOTDIR="$dir/zsh"
     exec "$shell" -l
     ;;
 bash)
     # 登录 shell 不读取 --rcfile，因此以非登录方式启动，由集成脚本读取登录 shell 的配置文件。
-    export WINC_BASH_LOGIN=1
-    exec "$shell" --rcfile "$dir/bash/winc.bash"
+    export GAZEC_BASH_LOGIN=1
+    exec "$shell" --rcfile "$dir/bash/gazec.bash"
     ;;
 fish)
     if [ -n "${XDG_DATA_DIRS+x}" ]; then
-        export WINC_XDG_DATA_DIRS="$XDG_DATA_DIRS"
+        export GAZEC_XDG_DATA_DIRS="$XDG_DATA_DIRS"
     fi
     export XDG_DATA_DIRS="$dir/fish:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
     exec "$shell" -l
     ;;
 *)
-    unset WINC_NONCE WINC_PYTHON WINC_PYTHON_ENV WINC_REMOTE_OPEN
+    unset GAZEC_NONCE GAZEC_PYTHON GAZEC_PYTHON_ENV GAZEC_REMOTE_OPEN
     exec "$shell" -l
     ;;
 esac

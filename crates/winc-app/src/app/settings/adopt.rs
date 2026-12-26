@@ -12,7 +12,7 @@ impl App {
         let new = &self.config;
         if old.keymap != new.keymap || old.shortcuts != new.shortcuts {
             for problem in winc_keymap::install_from(new) {
-                eprintln!("winc: {problem}");
+                eprintln!("gazec: {problem}");
             }
             self.keymap_changed();
         }

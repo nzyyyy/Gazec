@@ -7,7 +7,7 @@ format-cancelled = Cancelled
 ## Formatter rows in Settings.
 
 format-tool-custom = Custom
-format-tool-from-project = Specified by project settings (.winc/config.json)
+format-tool-from-project = Specified by project settings (.gazec/config.json)
 format-tool-auto = Auto
 format-tool-auto-reason = Auto · based on { $reason }
 format-tool-auto-installed = Auto · installed
@@ -41,7 +41,7 @@ format-approval-on-save-what = the project’s “{ $task ->
         [fix] Fix
        *[other] Format
     } on Save” setting
-format-approval-on-save-detail = This project’s .winc/config.json asks to { $task ->
+format-approval-on-save-detail = This project’s .gazec/config.json asks to { $task ->
         [fix] fix problems
        *[other] format files
     } before every save. The { $task ->
@@ -52,7 +52,7 @@ format-approval-project-command = the { $task ->
         [fix] fix
        *[other] format
     } command in project settings
-format-approval-project-command-detail = Command from .winc/config.json: { $command }
+format-approval-project-command-detail = Command from .gazec/config.json: { $command }
 format-approval-project-tool = “{ $tool }” in the project
 format-approval-project-tool-detail = { $path } is provided by this project. Run it only if you trust this project.
 format-approval-allow-question = Allow { $what }?
@@ -146,7 +146,7 @@ format-tool-turned-off = { $task ->
     } is disabled for { $language } in Settings
 format-command-empty = The command is empty
 format-command-winc-dir-remote = { "{winc-dir}" } is only available for tools that run on this computer
-format-command-winc-dir-failed = Couldn’t find the folder that contains Winc
+format-command-winc-dir-failed = Couldn’t find the folder that contains Gazec
 format-command-unclosed-single-quote = Unclosed single quote in the command
 format-command-unclosed-double-quote = Unclosed double quote in the command
 format-no-formatter-installed = No { $language } formatter installed ({ $names })
@@ -185,13 +185,13 @@ format-json-builtin = built-in JSON
 
 format-install-title = Install Formatter
 format-install-not-found-one = “{ $tool }” wasn’t found.
-format-install-not-found-many = No formatter found. Install any of the following; Winc uses the first one installed: { $tools }.
+format-install-not-found-many = No formatter found. Install any of the following; Gazec uses the first one installed: { $tools }.
 format-install-quoted = “{ $name }”
 format-install-list-separator = { ", " }
 format-install-intro =
-    Winc has no built-in formatters or fixers; it uses tools installed
+    Gazec has no built-in formatters or fixers; it uses tools installed
     on your system or in the project. After installing, just try again;
-    there’s no need to restart Winc.
+    there’s no need to restart Gazec.
 format-install-run-any = Run any of these commands in Terminal (install the package manager first):
 format-install-run-here = Run in Terminal (available on this computer):
 format-install-other = Other ways:

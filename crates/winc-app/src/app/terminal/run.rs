@@ -1,4 +1,4 @@
-//! 项目的运行配置（`.winc/run.json`）：在终端面板的标签栏上选择、运行、重新运行和停止，输出显示在
+//! 项目的运行配置（`.gazec/run.json`）：在终端面板的标签栏上选择、运行、重新运行和停止，输出显示在
 //! 终端标签中。
 //!
 //! 每个配置最多对应一个标签：再次运行时新标签替换旧标签。程序退出后标签保留，便于查看输出；运行
@@ -673,7 +673,7 @@ impl App {
     fn run_configs_loaded(&mut self, list: Vec<RunEntry>, problems: Vec<ConfigProblem>) {
         let changed = self.run.list != list;
         self.run.list = list;
-        self.update_config_notice(&problems, |p| p.path.ends_with(".winc/run.json"));
+        self.update_config_notice(&problems, |p| p.path.ends_with(".gazec/run.json"));
         if changed {
             self.relayout();
             self.request_redraw();

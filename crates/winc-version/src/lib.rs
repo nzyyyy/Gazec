@@ -6,3 +6,6 @@
 
 /// 产品版本号，例如 `0.1.592`。
 pub const VERSION: &str = include_str!("../../../VERSION").trim_ascii();
+
+/// Upstream plugin API supported by this fork, independent of the app version.
+pub const PLUGIN_API: &str = "0.3.1030";

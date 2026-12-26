@@ -62,7 +62,7 @@ fn settings_window_header_clears_window_controls() {
 fn remote_settings_page_shows_global_defaults_and_host_overrides() {
     let mut app = blank_app(false);
     app.config.remote_enabled = Some(true);
-    app.config.remote_server_dir = Some("~/.local/share/winc-server".into());
+    app.config.remote_server_dir = Some("~/.local/share/gazec-server".into());
     app.config
         .remote_env
         .insert("HTTP_PROXY".into(), "http://127.0.0.1:7890".into());
@@ -133,7 +133,7 @@ fn palette_shortcuts_outline_toggle_and_open_global_config() {
         Some(config_path.as_path())
     );
 
-    // 4. 项目配置文件：不存在时创建 .winc/config.json 并打开，已存在时不覆写内容。
+    // 4. 项目配置文件：不存在时创建 .gazec/config.json 并打开，已存在时不覆写内容。
     let project_config = winc_config::project_config_path(&dir);
     assert!(!project_config.exists());
     assert!(app.run_action(Action::OpenProjectConfigFile));

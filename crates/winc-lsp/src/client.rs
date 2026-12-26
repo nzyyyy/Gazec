@@ -206,7 +206,7 @@ impl Client {
         let shared = Arc::clone(&client.shared);
         let send = client.send.clone();
         std::thread::Builder::new()
-            .name("winc-lsp-writer".into())
+            .name("gazec-lsp-writer".into())
             .spawn(move || {
                 let result = writer::process(setup, launch, send, &recv, &shared);
                 shared.finish(result.err().map(|error| error.to_string()));

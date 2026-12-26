@@ -39,7 +39,7 @@ const HEADER: &str =
 ///
 /// 带 `--check` 时不写文件，只比较录制结果与现有的 `.rec` 文件，不一致时返回 `Ok(false)`。
 /// 带 `--full` 时生成全部组合并录制到 `target/vim-fixtures-full`，用于开发时的完整核对：
-/// `WINC_VIM_FIXTURES=target/vim-fixtures-full cargo test -p winc-vim --test fixtures`。
+/// `GAZEC_VIM_FIXTURES=target/vim-fixtures-full cargo test -p winc-vim --test fixtures`。
 ///
 /// # Errors
 ///
@@ -58,7 +58,7 @@ pub fn fixtures(args: &[String]) -> Result<bool, String> {
         }
     }
 
-    // 全部组合不放进仓库：写到 `target` 下，核对时以环境变量 `WINC_VIM_FIXTURES` 指向该目录。
+    // 全部组合不放进仓库：写到 `target` 下，核对时以环境变量 `GAZEC_VIM_FIXTURES` 指向该目录。
     let dir = if full {
         root().join("target/vim-fixtures-full")
     } else {

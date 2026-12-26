@@ -31,7 +31,7 @@ pub enum LspSettingsAction {
 pub enum EditorRequest {
     /// 打开可编辑的文件。
     OpenFile(PathBuf),
-    /// 打开或新建当前主编辑窗口所在项目的 `.winc/config.json`。
+    /// 打开或新建当前主编辑窗口所在项目的 `.gazec/config.json`。
     OpenProjectConfig,
     /// 在只读标签中打开插件目录中的说明文件或更新日志。
     PluginDoc(PathBuf, winc_layout::PluginDoc),
@@ -207,7 +207,7 @@ impl Winc {
         {
             Ok(fonts) => fonts,
             Err(e) => {
-                eprintln!("winc: 无法初始化设置窗口渲染：{e}");
+                eprintln!("gazec: 无法初始化设置窗口渲染：{e}");
                 return None;
             }
         };

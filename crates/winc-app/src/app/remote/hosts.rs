@@ -93,7 +93,7 @@ mod tests {
     #[test]
     fn remote_defaults_apply_to_unlisted_hosts_and_allow_per_host_override() {
         let mut config = Config {
-            remote_server_dir: Some("~/.local/share/winc-server".into()),
+            remote_server_dir: Some("~/.local/share/gazec-server".into()),
             ..Config::default()
         };
         config
@@ -104,7 +104,7 @@ mod tests {
             .insert("LANG".into(), "en_US.UTF-8".into());
 
         let mut custom = RemoteHost {
-            server_dir: Some("/opt/winc-server".into()),
+            server_dir: Some("/opt/gazec-server".into()),
             ..RemoteHost::default()
         };
         custom
@@ -120,9 +120,9 @@ mod tests {
 
         assert_eq!(
             server_dir(&fresh).as_deref(),
-            Some("~/.local/share/winc-server")
+            Some("~/.local/share/gazec-server")
         );
-        assert_eq!(server_dir(&prod).as_deref(), Some("/opt/winc-server"));
+        assert_eq!(server_dir(&prod).as_deref(), Some("/opt/gazec-server"));
 
         assert_eq!(
             remote::env(&fresh),

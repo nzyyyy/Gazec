@@ -13,8 +13,8 @@ const FILE: &str = r#"{"configurations": [
 /// 打开目录、开启终端模块并写好运行配置。
 fn app_with_configs(name: &str) -> (App, std::path::PathBuf) {
     let dir = sample_folder(name);
-    std::fs::create_dir_all(dir.join(".winc")).unwrap();
-    std::fs::write(dir.join(".winc/run.json"), FILE).unwrap();
+    std::fs::create_dir_all(dir.join(".gazec")).unwrap();
+    std::fs::write(dir.join(".gazec/run.json"), FILE).unwrap();
     let mut app = app_with(&dir.join("short.rs"), false);
     app.config.terminal_enabled = Some(true);
     app.reload_run_configs();

@@ -207,7 +207,7 @@ pub struct FormatRow {
     /// 自动选择会选中的工具（例如「Ruff（pyproject.toml）」），显示在菜单中「自动」之下；
     /// 选不出来时为 `None`。
     pub auto: Option<String>,
-    /// 项目设置（`.winc/config.json`）中写的命令。
+    /// 项目设置（`.gazec/config.json`）中写的命令。
     ///
     /// 当前使用项目命令时为该命令，其余情况为 `None`。
     pub project: Option<String>,
@@ -352,7 +352,7 @@ impl App {
         self.open_from_settings(path);
     }
 
-    /// 打开或新建当前项目的 `.winc/config.json`（多根目录时取主目录）。
+    /// 打开或新建当前项目的 `.gazec/config.json`（多根目录时取主目录）。
     ///
     /// 独立设置窗口将请求交由最近活跃的主编辑窗口处理；远端项目在后台线程准备文件，避免阻塞
     /// 界面线程。
@@ -379,7 +379,7 @@ impl App {
             }
             if let Some(proxy) = self.link.proxy.clone() {
                 let _ = std::thread::Builder::new()
-                    .name("winc-project-config".into())
+                    .name("gazec-project-config".into())
                     .spawn(move || {
                         let result = prepare_project_config(&path).map_err(|e| e.to_string());
                         let _ = proxy
@@ -1516,7 +1516,7 @@ pub(crate) struct Store {
     pub(crate) config_rev: u64,
 }
 
-/// 确保项目配置文件 `path`（`<项目>/.winc/config.json`）存在：仅在文件明确不存在时创建父目录
+/// 确保项目配置文件 `path`（`<项目>/.gazec/config.json`）存在：仅在文件明确不存在时创建父目录
 /// 并写入 `{}\n`，避免在临时读取错误时误覆写已有配置。返回是否为本次新建。
 fn prepare_project_config(path: &Path) -> std::io::Result<bool> {
     match winc_backend::fs::metadata(path) {

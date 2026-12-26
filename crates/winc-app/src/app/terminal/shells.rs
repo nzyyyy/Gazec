@@ -119,9 +119,9 @@ fn unix_shells(list: &str, login: Option<&str>, exists: impl Fn(&str) -> bool) -
 pub(crate) const REMOTE_DETECT: &str = concat!(
     r#"l=$(cat /etc/shells 2>/dev/null); "#,
     r#"s=${SHELL:-$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)}; "#,
-    r#"printf 'winc-login:%s\n' "$s"; "#,
+    r#"printf 'gazec-login:%s\n' "$s"; "#,
     r#"for p in "$s" $(printf '%s\n' "$l" | grep '^/') "$@"; do "#,
-    r#"[ -x "$p" ] && printf 'winc-shell:%s\n' "$p"; done; exit 0"#,
+    r#"[ -x "$p" ] && printf 'gazec-shell:%s\n' "$p"; done; exit 0"#,
 );
 
 /// 返回 [`REMOTE_DETECT`] 的参数：`/etc/shells` 之外各个目录中可能有的 shell。
@@ -133,8 +133,10 @@ pub(crate) fn remote_candidates() -> impl Iterator<Item = String> {
 
 /// 把 [`REMOTE_DETECT`] 的输出整理成菜单里的 shell，规则与本机相同（[`unix_shells`]）。
 pub(crate) fn remote_shells(output: &str) -> Vec<ShellChoice> {
-    let login = output.lines().find_map(|l| l.strip_prefix("winc-login:"));
-    let found = output.lines().filter_map(|l| l.strip_prefix("winc-shell:"));
+    let login = output.lines().find_map(|l| l.strip_prefix("gazec-login:"));
+    let found = output
+        .lines()
+        .filter_map(|l| l.strip_prefix("gazec-shell:"));
     let found: Vec<&str> = found.map(str::trim).collect();
     let login = login.map(str::trim).filter(|login| !login.is_empty());
     unix_shells(&found.join("\n"), login, |path| found.contains(&path))

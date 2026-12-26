@@ -26,7 +26,7 @@ use winc_core::text::LineEnding;
 use crate::{Document, Editor, Encoding, LoadedFile, Opened};
 
 /// 备份文件第一行的前缀，用于识别文件是否由 winc 写出，以及格式版本（当前为 1）。
-const MAGIC: &str = "winc-backup 1 ";
+const MAGIC: &str = "gazec-backup 1 ";
 /// 第一行（[`MAGIC`] 加 JSON 头）最多读多少字节（64 KiB）：头里只有路径和几个数，读到该长度
 /// 还没有换行的不是备份，不必把整个文件读进来。
 const HEADER_LIMIT: u64 = 64 << 10;

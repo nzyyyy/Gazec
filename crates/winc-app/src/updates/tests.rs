@@ -61,7 +61,7 @@ pub(super) fn has_curl() -> bool {
 fn appcast(items: &[String]) -> String {
     format!(
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<rss version=\"2.0\" \
-         xmlns:sparkle=\"{SPARKLE}\"><channel><title>winc</title>{}</channel></rss>\n",
+         xmlns:sparkle=\"{SPARKLE}\"><channel><title>gazec</title>{}</channel></rss>\n",
         items.concat()
     )
 }
@@ -224,25 +224,25 @@ fn the_first_verified_feed_wins() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// 生成本机试用的更新源：把 `WINC_DEMO_PAYLOAD` 作为版本 9.9.9 放进 `WINC_DEMO_FEED` 目录，配上
-/// 用测试密钥签好的 appcast，并打印构建时要设的 `WINC_UPDATE_PUBLIC_KEY`。
+/// 生成本机试用的更新源：把 `GAZEC_DEMO_PAYLOAD` 作为版本 9.9.9 放进 `GAZEC_DEMO_FEED` 目录，配上
+/// 用测试密钥签好的 appcast，并打印构建时要设的 `GAZEC_UPDATE_PUBLIC_KEY`。
 #[test]
 #[ignore = "生成试用的更新源，手动运行"]
 fn demo_feed() {
-    let dir = PathBuf::from(std::env::var_os("WINC_DEMO_FEED").expect("WINC_DEMO_FEED"));
+    let dir = PathBuf::from(std::env::var_os("GAZEC_DEMO_FEED").expect("GAZEC_DEMO_FEED"));
     let payload =
-        std::fs::read(std::env::var_os("WINC_DEMO_PAYLOAD").expect("WINC_DEMO_PAYLOAD")).unwrap();
+        std::fs::read(std::env::var_os("GAZEC_DEMO_PAYLOAD").expect("GAZEC_DEMO_PAYLOAD")).unwrap();
     std::fs::create_dir_all(&dir).unwrap();
     let key = signing_key();
     let arch = std::env::consts::ARCH;
-    let name = format!("winc-9.9.9-{arch}.AppImage");
+    let name = format!("gazec-9.9.9-{arch}.AppImage");
     std::fs::write(dir.join(&name), &payload).unwrap();
     let signature = encode_base64(&key.sign(&payload).to_bytes());
     let url = file_url(&dir.join(&name));
     let feed = appcast(&[item_xml("9.9.9", arch, &url, payload.len(), &signature)]);
     std::fs::write(dir.join(FEED_FILE), sign_feed(&feed, &key)).unwrap();
     println!(
-        "WINC_UPDATE_PUBLIC_KEY={}",
+        "GAZEC_UPDATE_PUBLIC_KEY={}",
         encode_base64(key.verifying_key().as_bytes())
     );
 }

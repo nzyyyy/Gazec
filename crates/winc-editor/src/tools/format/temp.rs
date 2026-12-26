@@ -38,7 +38,7 @@ impl TempFile {
             .unwrap_or_default();
         loop {
             let name = format!(
-                ".winc-format-{}-{}{extension}",
+                ".gazec-format-{}-{}{extension}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             );

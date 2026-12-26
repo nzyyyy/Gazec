@@ -1,4 +1,4 @@
-//! 工作区项目图标：打开目录的 `.winc/icon.svg`、`.winc/icon.png` 等图片文件显示在侧栏顶部的项目
+//! 工作区项目图标：打开目录的 `.gazec/icon.svg`、`.gazec/icon.png` 等图片文件显示在侧栏顶部的项目
 //! 徽章中。
 //!
 //! 图标在后台读取和解码，界面线程只绘制缓存的像素。没有图标、文件过大或无法解码时继续使用原有
@@ -16,7 +16,7 @@ use winc_preview::svg;
 use super::*;
 use crate::app::preview::images::system_glyphs;
 
-/// 项目图标在 `.winc` 目录下的候选文件名，按优先级排列。
+/// 项目图标在 `.gazec` 目录下的候选文件名，按优先级排列。
 const ICON_FILES: &[&str] = &[
     "icon.svg",
     "icon.png",
@@ -84,7 +84,7 @@ pub(crate) const BUILTIN_PROJECT_ICONS: &[cpui_icons::IconName] = &[
     cpui_icons::IconName::Coffee,
 ];
 
-/// 把 `cpui-icons` 图标与徽章前景/背景色合成为 `.winc/icon.svg` 原文。
+/// 把 `cpui-icons` 图标与徽章前景/背景色合成为 `.gazec/icon.svg` 原文。
 pub(crate) fn builtin_icon_svg(
     icon: cpui_icons::IconName,
     background: cpui_render::Color,
@@ -199,15 +199,15 @@ fn load_picture(path: &Path) -> Result<Picture, String> {
 ///
 /// 读取、解码失败或文件为空时跳过该候选；没有图标时返回 `None`。
 fn load_icon(root: &Path) -> Option<Picture> {
-    let dir = root.join(".winc");
+    let dir = root.join(".gazec");
     ICON_FILES
         .iter()
         .find_map(|name| load_picture(&dir.join(name)).ok())
 }
 
-/// 移除目录 `root` 下 `.winc/icon.*` 候选文件，保留名为 `keep` 的那一个（如有）。
+/// 移除目录 `root` 下 `.gazec/icon.*` 候选文件，保留名为 `keep` 的那一个（如有）。
 fn remove_project_icons(root: &Path, keep: Option<&str>) -> Result<(), String> {
-    let dir = root.join(".winc");
+    let dir = root.join(".gazec");
     for candidate in ICON_FILES {
         if keep == Some(*candidate) {
             continue;
@@ -222,7 +222,7 @@ fn remove_project_icons(root: &Path, keep: Option<&str>) -> Result<(), String> {
     Ok(())
 }
 
-/// 把 `source` 作为项目 `root` 的图标保存到 `.winc/icon.<扩展名>`，并移除其他格式的旧图标。
+/// 把 `source` 作为项目 `root` 的图标保存到 `.gazec/icon.<扩展名>`，并移除其他格式的旧图标。
 fn write_project_icon(root: &Path, source: &Path) -> Result<(), String> {
     let ext = source
         .extension()
@@ -234,7 +234,7 @@ fn write_project_icon(root: &Path, source: &Path) -> Result<(), String> {
         .map(|_| ())
         .map_err(|error| t!("preview-image-decode-failed", error = error))?;
     let bytes = winc_backend::fs::read(source).map_err(|error| error.to_string())?;
-    let dir = root.join(".winc");
+    let dir = root.join(".gazec");
     winc_backend::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
     let target = format!("icon.{ext}");
     remove_project_icons(root, Some(&target))?;
@@ -294,7 +294,7 @@ fn round_corners(rgba: &mut [u8], size: u32) {
 
 /// 返回 `path` 是否为目录 `root` 的项目图标候选文件之一。
 pub(in crate::app) fn is_icon_path(root: &Path, path: &Path) -> bool {
-    let dir = root.join(".winc");
+    let dir = root.join(".gazec");
     if path.parent() != Some(dir.as_path()) {
         return false;
     }
@@ -388,7 +388,7 @@ impl App {
     }
 
     /// 把用户在系统文件对话框中选中的 `source` 作为当前项目的图标：在后台复制为
-    /// `.winc/icon.<扩展名>`，成功后重新读取图标。
+    /// `.gazec/icon.<扩展名>`，成功后重新读取图标。
     pub(in crate::app) fn set_project_icon(&mut self, source: &Path) {
         let source = source.to_path_buf();
         self.run_project_icon_task(move |root| write_project_icon(&root, &source));
@@ -531,7 +531,7 @@ impl App {
         }
     }
 
-    /// 应用当前项目图标对话框中选中的内置图标与配色，写入 `.winc/icon.svg`。
+    /// 应用当前项目图标对话框中选中的内置图标与配色，写入 `.gazec/icon.svg`。
     fn apply_project_icon_dialog(&mut self) {
         let Some(dialog) = self.overlays.project_icon_dialog.take() else {
             return;
@@ -542,7 +542,7 @@ impl App {
         let (bg, fg) = self.palette.badges[dialog.color % winc_config::BADGE_COLORS];
         let svg = builtin_icon_svg(icon, bg, fg);
         self.run_project_icon_task(move |root| {
-            let dir = root.join(".winc");
+            let dir = root.join(".gazec");
             winc_backend::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
             remove_project_icons(&root, Some("icon.svg"))?;
             winc_backend::fs::write(dir.join("icon.svg"), svg.as_bytes())
@@ -630,7 +630,7 @@ impl App {
         }
     }
 
-    /// 移除当前项目 `.winc/icon.*` 图标并恢复默认首字母徽章。
+    /// 移除当前项目 `.gazec/icon.*` 图标并恢复默认首字母徽章。
     pub(in crate::app) fn reset_project_icon(&mut self) {
         self.run_project_icon_task(|root| remove_project_icons(&root, None));
     }
@@ -657,7 +657,7 @@ mod tests {
     #[test]
     fn project_icon_prefers_svg_and_renders_rounded_pixels() {
         let dir = tempfile::tempdir().unwrap();
-        let winc = dir.path().join(".winc");
+        let winc = dir.path().join(".gazec");
         std::fs::create_dir_all(&winc).unwrap();
         let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#9E4BFF"/></svg>"##;
         std::fs::write(winc.join("icon.svg"), svg).unwrap();
@@ -677,7 +677,7 @@ mod tests {
         assert!(is_icon_path(dir.path(), &winc.join("icon.svg")));
         assert!(!is_icon_path(dir.path(), &winc.join("other.png")));
 
-        // 从文件对话框选择的图片保存为 `.winc/icon.<扩展名>`，并移除其他格式的旧图标。
+        // 从文件对话框选择的图片保存为 `.gazec/icon.<扩展名>`，并移除其他格式的旧图标。
         let picked = dir.path().join("picked.svg");
         std::fs::write(&picked, svg).unwrap();
         write_project_icon(dir.path(), &picked).unwrap();
@@ -697,7 +697,7 @@ mod tests {
     #[test]
     fn missing_or_invalid_project_icon_falls_back_to_none() {
         let dir = tempfile::tempdir().unwrap();
-        let winc = dir.path().join(".winc");
+        let winc = dir.path().join(".gazec");
         std::fs::create_dir_all(&winc).unwrap();
         assert!(load_icon(dir.path()).is_none());
 

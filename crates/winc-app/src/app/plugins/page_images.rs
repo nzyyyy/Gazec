@@ -132,7 +132,7 @@ fn spawn_image_work(task: impl FnOnce() + Send + 'static) {
         for index in 0..2 {
             let rx = Arc::clone(&rx);
             let _ = std::thread::Builder::new()
-                .name(format!("winc-plugin-image-{index}"))
+                .name(format!("gazec-plugin-image-{index}"))
                 .spawn(move || {
                     loop {
                         let job = rx.lock().unwrap_or_else(PoisonError::into_inner).recv();

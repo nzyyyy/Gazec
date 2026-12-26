@@ -6,21 +6,12 @@ use super::Setting;
 use crate::{SETTINGS_GLYPH_PAD, SETTINGS_LOGO};
 use cpui_render::Rect;
 
-/// 社区群组（Telegram）的地址。
-const COMMUNITY_URL: &str = "https://t.me/deeix_chat";
-
-/// Discord 社区的邀请地址。
-const DISCORD_URL: &str = "https://discord.gg/6jd567tUkH";
-
-/// 官网赞助页的地址：页面上列出各种赞助方式，渠道变化时不必改动应用。
-const SPONSOR_URL: &str = "https://winc.si/sponsor";
-
 /// 链接文字与其后外链箭头之间的距离，加上箭头的宽度（逻辑像素）。
 pub const LINK_ICON_W: f32 = 6.0 + 9.0;
 
 /// 产品名称，与 README 的标题和 macOS 应用包的显示名一致：显示在「关于」页顶部、开始页，
-/// 以及没有打开目录时的窗口标题中。命令行命令仍是小写的 `winc`。
-pub const PRODUCT_NAME: &str = "Winc";
+/// 以及没有打开目录时的窗口标题中。命令行命令仍是小写的 `gazec`。
+pub const PRODUCT_NAME: &str = "Gazec";
 
 /// 「关于」页顶部产品信息的各部分：图标、名称所在的行、版本号所在的行，水平居中。
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -68,18 +59,14 @@ pub fn legal_line() -> String {
     t!("settings-legal", license = env!("CARGO_PKG_LICENSE"))
 }
 
-/// 返回「关于」页中链接的显示名（如「winc.si」）；不是链接时返回 `None`。
+/// 返回「关于」页中链接的显示名（如「nzyyyy/Gazec」）；不是链接时返回 `None`。
 ///
 /// 官网、仓库和许可证取自 `Cargo.toml` 的 `homepage`、`repository` 和 `license`；更新日志在
 /// 应用内打开，显示「查看」。
 pub fn about_value(setting: Setting) -> Option<String> {
     let text = match setting {
         Setting::ReleaseNotes => return Some(t!("settings-release-notes-view").to_owned()),
-        Setting::Website => env!("CARGO_PKG_HOMEPAGE"),
         Setting::Repository => env!("CARGO_PKG_REPOSITORY"),
-        Setting::Community => COMMUNITY_URL,
-        Setting::Discord => DISCORD_URL,
-        Setting::Sponsor => SPONSOR_URL,
         Setting::License => env!("CARGO_PKG_LICENSE"),
         _ => return None,
     };
@@ -91,11 +78,7 @@ pub fn about_value(setting: Setting) -> Option<String> {
 pub fn about_link(setting: Setting) -> Option<String> {
     let repository = env!("CARGO_PKG_REPOSITORY");
     Some(match setting {
-        Setting::Website => env!("CARGO_PKG_HOMEPAGE").to_owned(),
         Setting::Repository => repository.to_owned(),
-        Setting::Community => COMMUNITY_URL.to_owned(),
-        Setting::Discord => DISCORD_URL.to_owned(),
-        Setting::Sponsor => SPONSOR_URL.to_owned(),
         Setting::License => format!("{repository}/blob/HEAD/LICENSE"),
         _ => return None,
     })

@@ -56,7 +56,7 @@ pub fn sync_jump_list(recent: &[PathBuf], files: &[PathBuf], state: &Path) {
 
     let (recent, files, state) = (recent.to_vec(), files.to_vec(), state.to_path_buf());
     let spawned = std::thread::Builder::new()
-        .name("winc-jump-list".to_owned())
+        .name("gazec-jump-list".to_owned())
         .spawn(move || {
             // SAFETY: 本线程尚未初始化 COM；成功后在线程结束前调用一次 `CoUninitialize` 配对。
             if unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_err() {

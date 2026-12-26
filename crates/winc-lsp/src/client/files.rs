@@ -392,7 +392,7 @@ impl FileWatch {
             far: Vec::new(),
         };
         std::thread::Builder::new()
-            .name("winc-lsp-files".into())
+            .name("gazec-lsp-files".into())
             .spawn(move || worker.run(&inbox))
             .ok()?;
         Some(work)

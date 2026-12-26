@@ -144,7 +144,7 @@ fn leftover_temp_files_and_bad_headers_are_skipped() {
 
     // 写到一半断电留下的临时文件：内容可能不完整，不能当作备份恢复。
     let tmp = snapshot.file.with_extension("tmp");
-    fs::write(&tmp, "winc-backup 1 {\"anchor\":0,").unwrap();
+    fs::write(&tmp, "gazec-backup 1 {\"anchor\":0,").unwrap();
     let mut good = fs::read(&snapshot.file).unwrap();
     good.truncate(good.len() - 3);
     fs::write(&tmp, &good).unwrap();
@@ -154,12 +154,12 @@ fn leftover_temp_files_and_bad_headers_are_skipped() {
     // 头中的日期损坏：转换为 `SystemTime` 会溢出。读备份在每次启动时执行，不能 panic。
     fs::write(
         snapshot.file.with_extension("1"),
-        "winc-backup 1 {\"mtime\":[1e19,0],\"anchor\":0,\"head\":0}\nx\n",
+        "gazec-backup 1 {\"mtime\":[1e19,0],\"anchor\":0,\"head\":0}\nx\n",
     )
     .unwrap();
     fs::write(
         snapshot.file.with_extension("2"),
-        "winc-backup 1 {\"mtime\":[-1,0],\"anchor\":0,\"head\":0}\nx\n",
+        "gazec-backup 1 {\"mtime\":[-1,0],\"anchor\":0,\"head\":0}\nx\n",
     )
     .unwrap();
     let read = backups.read_all();
@@ -279,11 +279,11 @@ fn broken_backups_are_skipped() {
     fs::create_dir_all(backups.dir()).unwrap();
     for (name, bytes) in [
         ("a", &b"not a backup"[..]),
-        ("b", b"winc-backup 1 {\"head\": 0}\nx"),
-        ("c", b"winc-backup 1 {bad\nx"),
-        ("d", b"winc-backup 1 {\"anchor\": 0, \"head\": 1}"),
-        ("e", b"winc-backup 1 {\"anchor\": 0, \"head\": 1}\n\xff"),
-        ("f", b"winc-backup 1 {\"anchor\": 0, \"head\": 1}\nok"),
+        ("b", b"gazec-backup 1 {\"head\": 0}\nx"),
+        ("c", b"gazec-backup 1 {bad\nx"),
+        ("d", b"gazec-backup 1 {\"anchor\": 0, \"head\": 1}"),
+        ("e", b"gazec-backup 1 {\"anchor\": 0, \"head\": 1}\n\xff"),
+        ("f", b"gazec-backup 1 {\"anchor\": 0, \"head\": 1}\nok"),
     ] {
         fs::write(backups.dir().join(name), bytes).unwrap();
     }

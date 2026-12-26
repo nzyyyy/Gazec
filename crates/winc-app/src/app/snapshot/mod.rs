@@ -373,13 +373,13 @@ fn tree_row_center(app: &App, index: usize) -> (f32, f32) {
 
 /// 绘制一帧并保存为 `{name}.png`，并将文件路径输出到标准错误。
 ///
-/// 目录取环境变量 `WINC_SNAPSHOT_DIR`；未设置时使用系统临时目录下的 `winc-snapshots`。
+/// 目录取环境变量 `GAZEC_SNAPSHOT_DIR`；未设置时使用系统临时目录下的 `winc-snapshots`。
 fn shoot(app: &mut App, name: &str) {
     paint(app);
     let renderer = app.frame.renderer.take().unwrap();
 
-    let dir = std::env::var_os("WINC_SNAPSHOT_DIR").map_or_else(
-        || std::env::temp_dir().join("winc-snapshots"),
+    let dir = std::env::var_os("GAZEC_SNAPSHOT_DIR").map_or_else(
+        || std::env::temp_dir().join("gazec-snapshots"),
         PathBuf::from,
     );
     std::fs::create_dir_all(&dir).unwrap();
@@ -389,12 +389,12 @@ fn shoot(app: &mut App, name: &str) {
     eprintln!("{}", path.display());
 }
 
-/// 绘制一帧；设置了 `WINC_SNAPSHOT_DIR` 时另存为截图 `name`（见 [`shoot`]）。
+/// 绘制一帧；设置了 `GAZEC_SNAPSHOT_DIR` 时另存为截图 `name`（见 [`shoot`]）。
 ///
 /// 供平时运行的测试顺带留图。整窗截图未压缩，调试构建下写一张约需 1 秒（本机实测），没有要求
 /// 时只绘制。
 fn shoot_if_asked(app: &mut App, name: &str) {
-    if std::env::var_os("WINC_SNAPSHOT_DIR").is_some() {
+    if std::env::var_os("GAZEC_SNAPSHOT_DIR").is_some() {
         shoot(app, name);
     } else {
         paint(app);

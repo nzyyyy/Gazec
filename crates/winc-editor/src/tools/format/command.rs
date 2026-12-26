@@ -18,7 +18,7 @@ pub(super) const RUST_EDITION: &str = "{rust-edition}";
 /// 占位符：存放 winc 的目录，见 [`winc_dir`]。
 const WINC_DIR: &str = "{winc-dir}";
 
-/// 把 `args` 中的占位符 [`WINC_DIR`] 替换为存放 winc 的目录，程序和参数都可以使用。
+/// 把 `args` 中的占位符 [`GAZEC_DIR`] 替换为存放 winc 的目录，程序和参数都可以使用。
 ///
 /// # Errors
 ///

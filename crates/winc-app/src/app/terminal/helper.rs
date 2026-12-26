@@ -139,7 +139,7 @@ impl App {
             return;
         }
         let Some(path) = helper_path() else {
-            eprintln!("winc: 未找到 winc-pty（开发环境下请先运行 cargo build -p winc-pty）");
+            eprintln!("gazec: 未找到 gazec-pty（开发环境下请先运行 cargo build -p winc-pty）");
             self.terminal.error = Some(winc_i18n::t!("terminal-helper-missing").into());
             return;
         };

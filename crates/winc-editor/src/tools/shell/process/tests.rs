@@ -220,7 +220,7 @@ fn output_held_by_an_escaped_process_times_out_and_forgets_the_pid() {
 #[test]
 fn runaway_output_is_cut_off() {
     let result = run(
-        Command::new("yes").arg("winc"),
+        Command::new("yes").arg("gazec"),
         Vec::new(),
         Duration::from_secs(30),
         &Cancel::default(),
@@ -260,7 +260,7 @@ fn remote_questions_are_answered_by_the_local_askpass_program() {
     let dir = scratch("remote-askpass");
     let program = dir.join("askpass");
     let script = "#!/bin/sh\n[ \"$1\" = refuse ] && exit 1\n\
-                  printf '%s|%s|%s\\n' \"$WINC_GIT_ASKPASS\" \"$SSH_ASKPASS_PROMPT\" \"$1\"\n";
+                  printf '%s|%s|%s\\n' \"$GAZEC_GIT_ASKPASS\" \"$SSH_ASKPASS_PROMPT\" \"$1\"\n";
     winc_backend::testing::write_script(&program, script);
 
     let mut command = Command::new("git");

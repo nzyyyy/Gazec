@@ -923,7 +923,7 @@ fn this_program() -> io::Result<PathBuf> {
 /// 控制台没有窗口，用户无从输入。这里在没有 `DISPLAY` 时补上一个占位的值。
 pub fn set_askpass_display(command: &mut Command) {
     if cfg!(windows) && std::env::var_os("DISPLAY").is_none() {
-        command.env("DISPLAY", "winc");
+        command.env("DISPLAY", "gazec");
     }
 }
 

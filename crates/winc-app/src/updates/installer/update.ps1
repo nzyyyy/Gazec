@@ -1,12 +1,12 @@
 # Runs outside the application so Windows can replace both native executables.
-# Passed with -Command; the parameters come from WINC_UPDATE_* environment variables.
+# Passed with -Command; the parameters come from GAZEC_UPDATE_* environment variables.
 $ErrorActionPreference = 'Stop'
-$ParentId = [int]$env:WINC_UPDATE_PARENT
-$Setup = $env:WINC_UPDATE_SETUP
-$Executable = $env:WINC_UPDATE_EXE
-$Installer = $env:WINC_UPDATE_KIND
-$Relaunch = $env:WINC_UPDATE_RELAUNCH
-$Expected = $env:WINC_UPDATE_SHA256
+$ParentId = [int]$env:GAZEC_UPDATE_PARENT
+$Setup = $env:GAZEC_UPDATE_SETUP
+$Executable = $env:GAZEC_UPDATE_EXE
+$Installer = $env:GAZEC_UPDATE_KIND
+$Relaunch = $env:GAZEC_UPDATE_RELAUNCH
+$Expected = $env:GAZEC_UPDATE_SHA256
 $held = $null
 function Get-Sha256([IO.Stream]$stream) {
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -16,9 +16,9 @@ function Get-Sha256([IO.Stream]$stream) {
 function Wait-Unlocked([string]$directory, [string[]]$paths, [int]$timeoutSeconds = 10) {
     $deadline = [DateTime]::UtcNow.AddSeconds($timeoutSeconds)
     $prefix = [IO.Path]::GetFullPath($directory).TrimEnd([char]92) + [char]92
-    # Wait for sibling processes (winc-pty.exe, OpenConsole.exe) in the install folder, works even un-elevated for MSI.
+    # Wait for sibling processes (gazec-pty.exe, OpenConsole.exe) in the install folder, works even un-elevated for MSI.
     while ([DateTime]::UtcNow -lt $deadline) {
-        $alive = @(Get-Process -Name winc,winc-pty,OpenConsole -ErrorAction SilentlyContinue | Where-Object {
+        $alive = @(Get-Process -Name gazec,gazec-pty,OpenConsole -ErrorAction SilentlyContinue | Where-Object {
             $_.Path -and $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)
         })
         if ($alive.Count -eq 0) { break }
@@ -47,13 +47,13 @@ function Wait-Unlocked([string]$directory, [string[]]$paths, [int]$timeoutSecond
 $Log = if ($Setup) { Join-Path (Split-Path -Parent $Setup) 'install-error.log' }
 try {
     # The installer and the relaunched application inherit this environment.
-    Remove-Item -Path Env:WINC_UPDATE_*
+    Remove-Item -Path Env:GAZEC_UPDATE_*
     $parent = Get-Process -Id $ParentId -ErrorAction SilentlyContinue
     if ($parent) { $parent.WaitForExit() }
     $directory = Split-Path -Parent $Executable
     $watched = @(
         $Executable,
-        (Join-Path $directory 'winc-pty.exe'),
+        (Join-Path $directory 'gazec-pty.exe'),
         (Join-Path $directory 'OpenConsole.exe'),
         (Join-Path $directory 'conpty.dll')
     )
@@ -81,7 +81,7 @@ try {
         $process = Start-Process -FilePath $Setup -ArgumentList "/S /D=$directory" -Wait -PassThru
     }
     if ($process.ExitCode -notin @(0, 1641, 3010)) { throw "installer failed with $($process.ExitCode)" }
-    # Silent NSIS installers can report success without replacing a locked winc.exe, and either
+    # Silent NSIS installers can report success without replacing a locked gazec.exe, and either
     # installer can exit 1641/3010 when replacement is deferred until reboot. A same-version MSI
     # maintenance run exits 0 without touching files, so only fail exit-0 unchanged for NSIS.
     $after = (Get-FileHash -LiteralPath $Executable -Algorithm SHA256).Hash

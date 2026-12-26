@@ -470,7 +470,7 @@ impl App {
             for path in changes
                 .paths
                 .iter()
-                .filter(|p| p.ends_with(".winc/config.json"))
+                .filter(|p| p.ends_with(".gazec/config.json"))
             {
                 relisted |= self.project_config_changed(path);
             }

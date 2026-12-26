@@ -14,7 +14,7 @@ use winc_pty::protocol::{FromHelper, ToHelper};
 /// 上次的输出写在程序输出之前；最近的输出按 `Record` 写进新建时给的文件，或者删掉。
 #[test]
 fn the_replay_comes_first_and_the_recent_output_is_recorded() {
-    let dir = std::env::temp_dir().join(format!("winc-pty-record-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("gazec-pty-record-{}", std::process::id()));
     let file = dir.join("1");
     let mut c = Client::start();
     c.send(ToHelper::Spawn {

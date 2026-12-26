@@ -521,7 +521,7 @@ mod imp {
         // 权限设为 0600，只允许当前用户连接。
         let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
         std::thread::Builder::new()
-            .name("winc-askpass".into())
+            .name("gazec-askpass".into())
             .spawn(move || {
                 for stream in listener.incoming() {
                     if stop.load(Ordering::Relaxed) {
@@ -562,14 +562,14 @@ mod imp {
     ) -> Option<OsString> {
         let user = std::env::var("USERNAME").unwrap_or_default();
         let endpoint = OsString::from(format!(
-            r"\\.\pipe\winc-{user}-askpass-{}-{}",
+            r"\\.\pipe\gazec-{user}-askpass-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         let name: Vec<u16> = endpoint.encode_wide().chain([0]).collect();
         let mut next = create_pipe(&name, true)?;
         std::thread::Builder::new()
-            .name("winc-askpass".into())
+            .name("gazec-askpass".into())
             .spawn(move || {
                 loop {
                     let connected = connect_pipe(&next);

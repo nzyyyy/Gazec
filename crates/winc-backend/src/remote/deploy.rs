@@ -51,13 +51,13 @@ const SCRIPT: &str = concat!(
     "done; ",
     "if [ -z \"$digest\" ]; then echo \"winc:unsupported $sys\"; exit 0; fi; ",
     "case $dir in ",
-    "\"\") if [ -n \"$HOME\" ] && [ \"$HOME\" != \"/\" ] && [ -w \"$HOME\" ]; then dir=$HOME/.winc-server; else dir=/tmp/.winc-server-$(id -u); ",
+    "\"\") if [ -n \"$HOME\" ] && [ \"$HOME\" != \"/\" ] && [ -w \"$HOME\" ]; then dir=$HOME/.gazec-server; else dir=/tmp/.gazec-server-$(id -u); ",
     "mkdir -m 700 \"$dir\" 2>/dev/null; ",
     "if [ -L \"$dir\" ] || [ ! -d \"$dir\" ] || [ ! -O \"$dir\" ] || ! chmod 700 \"$dir\"; then ",
     "echo \"$dir is not a directory of the current user\" >&2; echo \"winc:failed\"; exit 1; fi; fi ;; ",
     "\"~/\"*) dir=$HOME/${dir#\"~/\"} ;; ",
     "esac; ",
-    "bin=$dir/$digest/winc-server$x; ",
+    "bin=$dir/$digest/gazec-server$x; ",
     "if [ ! -x \"$bin\" ] || [ $(wc -c < \"$bin\") -ne \"$size\" ]; then ",
     "echo \"winc:need $sys\"; mask=$(umask); umask 077; ",
     "mkdir -p \"$dir/$digest\" && tmp=$bin.$$ && head -c \"$size\" > \"$tmp\" && ",
@@ -67,13 +67,13 @@ const SCRIPT: &str = concat!(
     "for old in \"$dir\"/*; do name=${old##*/}; ",
     "rest=$(printf %s \"$name\" | tr -d 0-9a-f); ",
     "[ -n \"$name\" ] && [ -z \"$rest\" ] || continue; ",
-    "for tmp in \"$old/winc-server$x\".*; do pid=${tmp##*.}; ",
+    "for tmp in \"$old/gazec-server$x\".*; do pid=${tmp##*.}; ",
     "case $pid in \"\"|*[!0-9]*) continue ;; esac; ",
     "kill -0 \"$pid\" || rm -f \"$tmp\"; ",
     "done; ",
     "[ \"$name\" = \"$digest\" ] && continue; ",
-    "case $sys in Darwin-*) ps -Axwwo comm= | grep -qxF \"$old/winc-server\" && continue ;; esac; ",
-    "[ \"$(ls -A \"$old\")\" = winc-server$x ] && rm -f \"$old/winc-server$x\"; ",
+    "case $sys in Darwin-*) ps -Axwwo comm= | grep -qxF \"$old/gazec-server\" && continue ;; esac; ",
+    "[ \"$(ls -A \"$old\")\" = gazec-server$x ] && rm -f \"$old/gazec-server$x\"; ",
     "rmdir \"$old\"; ",
     "done 2>/dev/null; ",
     "echo \"winc:ready\"; exec \"$bin\"",
@@ -160,7 +160,7 @@ impl std::fmt::Debug for Program {
 /// 部署所需的全部内容。
 #[derive(Clone, Debug, Default)]
 pub struct Deploy {
-    /// 远端的上传目录；空表示 `~/.winc-server`，以 `~/` 开头的相对于远端的主目录。
+    /// 远端的上传目录；空表示 `~/.gazec-server`，以 `~/` 开头的相对于远端的主目录。
     pub dir: String,
     /// 各个系统上的服务进程。
     pub programs: Vec<Program>,
@@ -263,7 +263,7 @@ impl Deploy {
     fn windows_script(&self) -> String {
         let quoted = |text: &str| format!("'{}'", text.replace('\'', "''"));
         let dir = match self.dir.as_str() {
-            "" => "(Join-Path $HOME '.winc-server')".to_owned(),
+            "" => "(Join-Path $HOME '.gazec-server')".to_owned(),
             dir => match dir.strip_prefix("~/") {
                 Some(rest) => format!("(Join-Path $HOME {})", quoted(rest)),
                 None => quoted(dir),
@@ -301,14 +301,14 @@ Say "host $sys"
 $p=@{@PROGRAMS@}[$sys]
 if(-not $p){Say "unsupported $sys";exit 0}
 $d=@DIR@
-$bin=Join-Path (Join-Path $d $p[0]) 'winc-server.exe'
+$bin=Join-Path (Join-Path $d $p[0]) 'gazec-server.exe'
 if(-not(Test-Path -LiteralPath $bin) -or (Get-Item -LiteralPath $bin).Length -ne $p[1]){
 Say "need $sys"
 $tmp="$bin.$PID"
 try{
 New-Item -ItemType Directory -Force -Path (Split-Path $bin)|Out-Null
-Add-Type -Namespace Winc -Name Std -MemberDefinition '[DllImport("kernel32.dll")]public static extern IntPtr GetStdHandle(int n);'
-$h=New-Object Microsoft.Win32.SafeHandles.SafeFileHandle -ArgumentList ([Winc.Std]::GetStdHandle(-10)),$false
+Add-Type -Namespace Gazec -Name Std -MemberDefinition '[DllImport("kernel32.dll")]public static extern IntPtr GetStdHandle(int n);'
+$h=New-Object Microsoft.Win32.SafeHandles.SafeFileHandle -ArgumentList ([Gazec.Std]::GetStdHandle(-10)),$false
 try{$in=New-Object IO.FileStream -ArgumentList $h,([IO.FileAccess]::Read),65536,$true}catch{$in=New-Object IO.FileStream -ArgumentList $h,([IO.FileAccess]::Read),65536,$false}
 $f=[IO.File]::Create($tmp);$buf=New-Object byte[] 65536;$left=[long]$p[1]
 while($left -gt 0){$n=$in.Read($buf,0,[int][Math]::Min($buf.Length,$left));if($n -le 0){break};$f.Write($buf,0,$n);$left-=$n}
@@ -319,8 +319,8 @@ Move-Item -Force -LiteralPath $tmp -Destination $bin
 }
 $live=@(Get-Process).Id
 Get-ChildItem -LiteralPath $d -Directory -ErrorAction SilentlyContinue|Where-Object{$_.Name -cmatch '^[0-9a-f]+$'}|ForEach-Object{
-Get-ChildItem -LiteralPath $_.FullName -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -cmatch '^winc-server\.exe\.(\d+)$' -and $live -notcontains $Matches[1]}|Remove-Item -Force -ErrorAction SilentlyContinue
-if($_.Name -ne $p[0]){$i=@(Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue);if($i.Count -eq 1 -and $i[0].Name -eq 'winc-server.exe'){Remove-Item -Force -LiteralPath $i[0].FullName -ErrorAction SilentlyContinue};try{[IO.Directory]::Delete($_.FullName)}catch{}}
+Get-ChildItem -LiteralPath $_.FullName -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -cmatch '^gazec-server\.exe\.(\d+)$' -and $live -notcontains $Matches[1]}|Remove-Item -Force -ErrorAction SilentlyContinue
+if($_.Name -ne $p[0]){$i=@(Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue);if($i.Count -eq 1 -and $i[0].Name -eq 'gazec-server.exe'){Remove-Item -Force -LiteralPath $i[0].FullName -ErrorAction SilentlyContinue};try{[IO.Directory]::Delete($_.FullName)}catch{}}
 }
 Say 'ready'
 $s=New-Object Diagnostics.ProcessStartInfo $bin

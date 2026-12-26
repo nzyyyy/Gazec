@@ -28,7 +28,7 @@ const ASK_INTERACTIVE: &str = r#""${SHELL:-sh}" -i -l -c "$0" 2>/dev/null"#;
 const ASK: &str = r#""${SHELL:-sh}" -l -c "$0" 2>/dev/null || "${SHELL:-sh}" -c "$0""#;
 
 /// 告知用户的启动脚本正在解析环境的变量，脚本可以据此跳过无关的工作。
-const RESOLVING: &str = "WINC_RESOLVING_ENVIRONMENT";
+const RESOLVING: &str = "GAZEC_RESOLVING_ENVIRONMENT";
 
 /// 环境变量列表，元素为（名字，值）。
 type Vars = Vec<(String, String)>;

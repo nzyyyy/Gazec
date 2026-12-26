@@ -283,12 +283,12 @@ struct Launch {
 /// 后台为一次格式化选好的工具，或选不出的原因。
 type Planned = (Launch, Result<Plan, FormatError>);
 
-/// 运行前需要用户确认的对象：项目设置（`.winc/config.json`）中写的命令，或项目自带的程序
+/// 运行前需要用户确认的对象：项目设置（`.gazec/config.json`）中写的命令，或项目自带的程序
 /// （`node_modules/.bin/prettier`）。
 ///
 /// 打开陌生的仓库时，直接运行其中的程序不安全。
 struct Approval {
-    /// 用户的选择按此目录记录：项目自带程序所在的目录，或项目的 `.winc` 目录。
+    /// 用户的选择按此目录记录：项目自带程序所在的目录，或项目的 `.gazec` 目录。
     folder: PathBuf,
     /// 询问的是项目设置中的命令时，命令的原文；用户的同意只对这条命令有效。
     command: Option<String>,
@@ -455,7 +455,7 @@ impl App {
     /// 是否需要在保存（`⌘S`）前对文档 `id` 先执行 `task`；`project` 是项目设置。
     ///
     /// 条件是：开启了对应的开关，且该语言没有被排除（被排除的语言修复和格式化都不做）。
-    /// 项目设置（`.winc/config.json`）优先于用户设置，项目中排除的语言同样不做。两者都没有
+    /// 项目设置（`.gazec/config.json`）优先于用户设置，项目中排除的语言同样不做。两者都没有
     /// 设置「保存时格式化」时，取文档语言的编辑器默认值，再取实际运行的插件格式化命令条目中的
     /// `formatOnSave`。用户或项目为该语言设置了格式化命令时，插件条目不生效。
     fn on_save_with(&self, project: Option<&Config>, task: Task, id: DocumentId) -> bool {
@@ -499,7 +499,7 @@ impl App {
             self.editor
                 .root()
                 .unwrap_or(Path::new(""))
-                .join(".winc")
+                .join(".gazec")
                 .join(key)
         })
     }
@@ -534,7 +534,7 @@ impl App {
         (explicit.or(plugin), project, plugin)
     }
 
-    /// 返回已打开目录中的格式化设置（`.winc/config.json` 的 `format` 一节）。
+    /// 返回已打开目录中的格式化设置（`.gazec/config.json` 的 `format` 一节）。
     ///
     /// 本机目录直接读取配置，远端目录使用最近一次后台读取的结果。
     pub(in crate::app) fn project_format(&mut self) -> Option<Config> {
@@ -1379,7 +1379,7 @@ fn unsaved_path(language: &winc_syntax::Language, root: Option<&Path>) -> PathBu
 fn approval(plan: &Plan, root: Option<&Path>, project: Option<&str>) -> Option<Approval> {
     if let (Some(command), Some(root)) = (project, root) {
         return Some(Approval {
-            folder: root.join(".winc"),
+            folder: root.join(".gazec"),
             command: Some(command.to_owned()),
             what: t!("format-approval-project-command", task = plan.task().key()),
             detail: t!("format-approval-project-command-detail", command = command),

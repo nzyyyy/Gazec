@@ -311,7 +311,7 @@ impl App {
         for (root, project) in &mut self.lsp.projects.folders {
             if !rescan
                 && !paths.iter().any(|path| {
-                    path.ends_with(".winc/config.json")
+                    path.ends_with(".gazec/config.json")
                         && path.parent().and_then(Path::parent) == Some(root)
                 })
             {
@@ -322,7 +322,7 @@ impl App {
                     .document(*id)
                     .and_then(|doc| doc.path.as_deref())
                     .is_some_and(|path| {
-                        path.ends_with(".winc/config.json")
+                        path.ends_with(".gazec/config.json")
                             && path.parent().and_then(Path::parent) == Some(root)
                     })
             }) {
@@ -937,7 +937,7 @@ mod tests {
         )
         .0;
         let (project, problems) = Config::parse_at(
-            Path::new(".winc/config.json"),
+            Path::new(".gazec/config.json"),
             r#"{"lsp":{"select":{"python":"ruff"},"commands":{"python":"other"},"servers":{"ruff":{
             "command":"other","args":[],"env":{"B":"override"},
             "settings":{"a":{"x":0}},"initializationOptions":{"a":[4]}}}}}"#,
@@ -1039,7 +1039,7 @@ mod tests {
 
     #[test]
     fn user_options_are_merged_with_the_vue_plugin() {
-        let own = r#"{"plugins":[{"name":"vue"}],"hostInfo":"winc"}"#;
+        let own = r#"{"plugins":[{"name":"vue"}],"hostInfo":"gazec"}"#;
         let mut key = key("/bin/typescript-language-server", Some(own));
         assert_eq!(key.initialization_options().as_deref(), Some(own));
         key.user_options = Some(r#"{"plugins":[{"name":"user"}],"hostInfo":"mine"}"#.into());

@@ -220,7 +220,7 @@ pub(super) fn project_allowed(
 /// 返回记录用户是否允许项目 `root` 开启插件 `id` 的键。项目设置来自目录中的文件，开启用户已
 /// 关闭的插件须经用户同意。
 pub(super) fn project_switch_key(root: &Path, id: &str) -> PathBuf {
-    root.join(".winc").join("plugins").join(id)
+    root.join(".gazec").join("plugins").join(id)
 }
 
 /// 返回系统集合 `platforms` 中各系统的名称，用列表分隔符连接。

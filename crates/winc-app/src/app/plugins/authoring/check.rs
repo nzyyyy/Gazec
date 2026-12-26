@@ -223,7 +223,7 @@ fn inspect(folder: &Path) -> Result<Report, String> {
         report.push(MANIFEST_FILE, Some(at), problem.error, problem.message);
     }
     // 整体无效的清单已由清单检查报告。
-    let Ok(mut plugin) = Plugin::parse(&text, winc_version::VERSION) else {
+    let Ok(mut plugin) = Plugin::parse(&text, winc_version::PLUGIN_API) else {
         return Ok(report);
     };
     report.plugin = Some(plugin.clone());

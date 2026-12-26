@@ -343,13 +343,7 @@ impl Setting {
             Setting::KeySearch | Setting::PluginSearch => SettingControl::Search,
             Setting::Version => SettingControl::Product,
             Setting::ThemePreview => SettingControl::Preview,
-            Setting::ReleaseNotes
-            | Setting::Website
-            | Setting::Repository
-            | Setting::Community
-            | Setting::Discord
-            | Setting::Sponsor
-            | Setting::License => SettingControl::Link,
+            Setting::ReleaseNotes | Setting::Repository | Setting::License => SettingControl::Link,
             Setting::Updates
             | Setting::KeyMatches
             | Setting::InstallPlugin

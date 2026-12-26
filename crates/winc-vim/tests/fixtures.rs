@@ -17,11 +17,11 @@ use common::TestHost;
 
 /// 返回用例文件与录制文件所在的目录。
 ///
-/// 环境变量 `WINC_VIM_FIXTURES` 指向另一个目录时使用该目录（相对路径从 workspace 根目录算起），
+/// 环境变量 `GAZEC_VIM_FIXTURES` 指向另一个目录时使用该目录（相对路径从 workspace 根目录算起），
 /// 用于核对 `cargo xtask vim-fixtures --full` 录制的全部组合。
 fn dir() -> PathBuf {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    match std::env::var_os("WINC_VIM_FIXTURES") {
+    match std::env::var_os("GAZEC_VIM_FIXTURES") {
         Some(dir) => manifest.join("../..").join(dir),
         None => manifest.join("fixtures"),
     }
@@ -119,7 +119,7 @@ fn describe(state: &State, initial: &[String]) -> String {
 
 #[test]
 fn recorded_cases_match_the_recording() {
-    let only = std::env::var("WINC_VIM_CASE").ok();
+    let only = std::env::var("GAZEC_VIM_CASE").ok();
     let mut failures = Vec::new();
     let (mut checked, mut skipped, mut known) = (0, 0, 0);
     for (name, file) in load("rec") {
@@ -169,8 +169,8 @@ fn recorded_cases_match_the_recording() {
             }
         }
     }
-    // 设置 `WINC_VIM_REPORT` 时把全部不一致的用例写入该文件，便于逐个排查。
-    if let Ok(path) = std::env::var("WINC_VIM_REPORT") {
+    // 设置 `GAZEC_VIM_REPORT` 时把全部不一致的用例写入该文件，便于逐个排查。
+    if let Ok(path) = std::env::var("GAZEC_VIM_REPORT") {
         std::fs::write(path, failures.join("\n\n")).unwrap();
     }
     let shown = failures

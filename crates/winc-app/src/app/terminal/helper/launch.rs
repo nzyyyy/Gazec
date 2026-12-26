@@ -6,20 +6,20 @@ use super::channel::uses_connection;
 use super::host_env;
 use crate::app::terminal::python::TermPython;
 
-/// 辅助进程的路径：环境变量 `WINC_PTY` 指定的，否则是和主程序放在一起的 `winc-pty`（Windows 上
-/// 是 `winc-pty.exe`；安装包中是 `Contents/MacOS/winc-pty`，开发时是 `target/debug/winc-pty`）。
+/// 辅助进程的路径：环境变量 `GAZEC_PTY` 指定的，否则是和主程序放在一起的 `gazec-pty`（Windows 上
+/// 是 `gazec-pty.exe`；安装包中是 `Contents/MacOS/gazec-pty`，开发时是 `target/debug/gazec-pty`）。
 #[allow(
     clippy::disallowed_methods,
     reason = "只访问本机：辅助进程与主程序在同一目录"
 )]
 pub(super) fn helper_path() -> Option<PathBuf> {
-    if let Some(path) = std::env::var_os("WINC_PTY") {
+    if let Some(path) = std::env::var_os("GAZEC_PTY") {
         return Some(path.into());
     }
     let exe = std::env::current_exe().ok()?;
     let path = exe
         .parent()?
-        .join(format!("winc-pty{}", std::env::consts::EXE_SUFFIX));
+        .join(format!("gazec-pty{}", std::env::consts::EXE_SUFFIX));
     path.exists().then_some(path)
 }
 
@@ -411,12 +411,12 @@ fn terminal_ssh_args_for(target: &winc_backend::Target, tty: bool) -> Vec<String
 
 /// 内置终端中指明开出它的应用的变量：值是该应用监听的地址，带着它运行的 `winc --wait` 在该
 /// 应用里打开文件。
-pub(crate) const TERMINAL_ENV: &str = "WINC_TERMINAL";
+pub(crate) const TERMINAL_ENV: &str = "GAZEC_TERMINAL";
 
 /// 在 `base`（见 [`winc_backend::local::environment`]）的基础上返回给终端的环境变量。
 ///
-/// `prompt` 为假时加上 `WINC_PROMPT=0`，`python` 不加载环境时加上
-/// `WINC_PYTHON=0`，加载用户选择的环境时用 `WINC_PYTHON_ENV` 写明环境的目录；集成脚本据此决定
+/// `prompt` 为假时加上 `GAZEC_PROMPT=0`，`python` 不加载环境时加上
+/// `GAZEC_PYTHON=0`，加载用户选择的环境时用 `GAZEC_PYTHON_ENV` 写明环境的目录；集成脚本据此决定
 /// 是否替换默认提示符、加载哪个 Python 环境。`git_editor` 为真时 `GIT_EDITOR` 指向本应用。
 pub(in crate::app::terminal) fn environment(
     base: Vec<(std::ffi::OsString, std::ffi::OsString)>,
@@ -425,9 +425,9 @@ pub(in crate::app::terminal) fn environment(
     git_editor: bool,
 ) -> Vec<(Vec<u8>, Vec<u8>)> {
     let ours = [
-        "WINC_PROMPT",
-        "WINC_PYTHON",
-        "WINC_PYTHON_ENV",
+        "GAZEC_PROMPT",
+        "GAZEC_PYTHON",
+        "GAZEC_PYTHON_ENV",
         TERMINAL_ENV,
         // 辅助进程不去掉这个变量，从其他调试器的终端中启动时在这里去掉。
         "VSCODE_INSPECTOR_OPTIONS",
@@ -451,13 +451,13 @@ pub(in crate::app::terminal) fn environment(
         env.push((b"GIT_EDITOR".to_vec(), editor.into_bytes()));
     }
     if !prompt {
-        env.push((b"WINC_PROMPT".to_vec(), b"0".to_vec()));
+        env.push((b"GAZEC_PROMPT".to_vec(), b"0".to_vec()));
     }
     match python {
-        TermPython::Off => env.push((b"WINC_PYTHON".to_vec(), b"0".to_vec())),
+        TermPython::Off => env.push((b"GAZEC_PYTHON".to_vec(), b"0".to_vec())),
         TermPython::Found => {}
         TermPython::Chosen(root) => {
-            env.push((b"WINC_PYTHON_ENV".to_vec(), os_bytes(root.as_os_str())));
+            env.push((b"GAZEC_PYTHON_ENV".to_vec(), os_bytes(root.as_os_str())));
         }
     }
     // 从图形界面启动时没有区域设置：按系统的首选语言补上 `LANG`。系统没有对应的区域数据时

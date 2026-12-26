@@ -845,7 +845,7 @@ struct Control {
 pub const CREDENTIAL_HELPER_ARG: &str = "git-credential";
 
 /// 传递 [`Askpass::endpoint`] 的环境变量名。
-pub const ASKPASS_ENDPOINT: &str = "WINC_GIT_ASKPASS";
+pub const ASKPASS_ENDPOINT: &str = "GAZEC_GIT_ASKPASS";
 
 /// `git`、`ssh` 需要用户输入时运行的 askpass 程序。
 #[derive(Debug, Clone)]

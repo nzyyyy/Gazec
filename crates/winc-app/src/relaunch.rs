@@ -27,7 +27,7 @@ pub fn after_exit() {
         return;
     }
     if let Err(e) = spawn_waiter() {
-        eprintln!("winc: 无法重新启动：{e}");
+        eprintln!("gazec: 无法重新启动：{e}");
     }
 }
 
@@ -75,12 +75,12 @@ fn spawn_waiter() -> std::io::Result<()> {
     use std::os::windows::process::CommandExt;
     // 以 `-Command` 传入，不受执行策略限制，并移除 `PSModulePath`（同更新程序，见
     // `updates::installer`）。
-    let script = "Wait-Process -Id $env:WINC_RESTART_PARENT -ErrorAction SilentlyContinue; \
-                  Start-Process -FilePath $env:WINC_RESTART_PROGRAM";
+    let script = "Wait-Process -Id $env:GAZEC_RESTART_PARENT -ErrorAction SilentlyContinue; \
+                  Start-Process -FilePath $env:GAZEC_RESTART_PROGRAM";
     Command::new(crate::updates::system_powershell())
         .args(["-NoProfile", "-NonInteractive", "-Command", script])
-        .env("WINC_RESTART_PARENT", std::process::id().to_string())
-        .env("WINC_RESTART_PROGRAM", program()?)
+        .env("GAZEC_RESTART_PARENT", std::process::id().to_string())
+        .env("GAZEC_RESTART_PROGRAM", program()?)
         .env_remove("PSModulePath")
         // `CREATE_NO_WINDOW`：不弹出控制台窗口。
         .creation_flags(0x0800_0000)

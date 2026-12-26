@@ -1,4 +1,4 @@
-//! 测量钩子：设置环境变量 `WINC_BENCH` 后启用，供 `cargo xtask bench` 使用。
+//! 测量钩子：设置环境变量 `GAZEC_BENCH` 后启用，供 `cargo xtask bench` 使用。
 //!
 //! 环境变量的值决定测量模式：`startup` 在首帧呈现后退出；`scroll`、`preview`、`terminal:<命令>`
 //! 分别在滚动文本、滚动预览、终端输出期间统计帧耗时；`vim`、`typing`、`live-typing` 逐帧执行 Vim
@@ -29,7 +29,7 @@ const WHEEL_INTERVAL: Duration = Duration::from_millis(25);
 /// 远长于滚轮过渡的最长时长（125 ms），只在画面始终未停止时起作用。
 const WHEEL_SETTLE_LIMIT: Duration = Duration::from_secs(2);
 
-/// 测量模式，由环境变量 `WINC_BENCH` 决定。
+/// 测量模式，由环境变量 `GAZEC_BENCH` 决定。
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Mode {
     /// 不测量。
@@ -151,9 +151,9 @@ impl Bench {
         }
     }
 
-    /// 按环境变量 `WINC_BENCH` 创建测量状态；变量未设置时不测量。
+    /// 按环境变量 `GAZEC_BENCH` 创建测量状态；变量未设置时不测量。
     pub fn from_env() -> Self {
-        let mode = match std::env::var("WINC_BENCH").as_deref() {
+        let mode = match std::env::var("GAZEC_BENCH").as_deref() {
             Err(_) => Mode::Off,
             Ok("startup") => Mode::Startup,
             Ok("scroll") => Mode::Scroll,
@@ -197,7 +197,7 @@ impl Bench {
     /// 输出进程入口的时间戳（Unix 纪元起的毫秒数），由 `main` 的入口处调用；不测量时不输出。
     pub fn on_start(&self) {
         if self.mode != Mode::Off {
-            println!("WINC main_entry_epoch_ms={:.3}", epoch_ms());
+            println!("GAZEC main_entry_epoch_ms={:.3}", epoch_ms());
         }
     }
 
@@ -215,7 +215,7 @@ impl Bench {
         if loading {
             self.waiting += 1;
             if presented == 2 {
-                println!("WINC first_window_epoch_ms={:.3}", epoch_ms());
+                println!("GAZEC first_window_epoch_ms={:.3}", epoch_ms());
             }
             return Next::Continue;
         }
@@ -223,7 +223,7 @@ impl Bench {
         let presented = presented - self.waiting + self.waiting.min(1);
 
         if presented == 2 {
-            println!("WINC first_present_epoch_ms={:.3}", epoch_ms());
+            println!("GAZEC first_present_epoch_ms={:.3}", epoch_ms());
 
             match &self.mode {
                 Mode::Startup => return Next::Exit,
@@ -299,7 +299,7 @@ impl Bench {
                 * 1000.0
         };
         println!(
-            "WINC scroll_frames={} p50_ms={:.2} p95_ms={:.2} max_ms={:.2}",
+            "GAZEC scroll_frames={} p50_ms={:.2} p95_ms={:.2} max_ms={:.2}",
             self.frame_times.len(),
             pick(0.5),
             pick(0.95),
@@ -379,7 +379,7 @@ impl Bench {
         lags.sort_by(f64::total_cmp);
         let pick = |v: &[f64], q: f64| v.get(((v.len() - 1) as f64 * q) as usize).copied();
         println!(
-            "WINC wheel_frames={} interval_p50_ms={:.2} interval_p95_ms={:.2} \
+            "GAZEC wheel_frames={} interval_p50_ms={:.2} interval_p95_ms={:.2} \
              lag_p95_notches={:.2} lag_max_notches={:.2} settle_ms={:.1}",
             run.frames.len(),
             pick(&intervals, 0.5).unwrap_or(0.0),
@@ -405,7 +405,7 @@ impl Bench {
             return false;
         }
         println!(
-            "WINC progress_ms={:.1} progress_frames={} progress_cpu_ms={:.1}",
+            "GAZEC progress_ms={:.1} progress_frames={} progress_cpu_ms={:.1}",
             started.elapsed().as_secs_f64() * 1000.0,
             frames,
             cpu_time().saturating_sub(*cpu).as_secs_f64() * 1000.0

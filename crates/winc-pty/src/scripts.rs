@@ -6,17 +6,17 @@
 
 use std::borrow::Cow;
 
-/// zsh 的启动脚本：`.zshenv` 把 `ZDOTDIR` 恢复成用户原来的值，`winc.zsh` 安装钩子。
+/// zsh 的启动脚本：`.zshenv` 把 `ZDOTDIR` 恢复成用户原来的值，`gazec.zsh` 安装钩子。
 pub const ZSH: &[(&str, &str)] = &[
     ("zsh/.zshenv", include_str!("../shell/zshenv.zsh")),
-    ("zsh/winc.zsh", include_str!("../shell/winc.zsh")),
+    ("zsh/gazec.zsh", include_str!("../shell/gazec.zsh")),
 ];
 /// bash 的启动脚本，由 `--rcfile` 读入。
-pub const BASH: &[(&str, &str)] = &[("bash/winc.bash", include_str!("../shell/winc.bash"))];
+pub const BASH: &[(&str, &str)] = &[("bash/gazec.bash", include_str!("../shell/gazec.bash"))];
 /// fish 的启动脚本，放在 `vendor_conf.d` 里由 fish 自动读入。
 pub const FISH: &[(&str, &str)] = &[(
-    "fish/fish/vendor_conf.d/winc.fish",
-    include_str!("../shell/winc.fish"),
+    "fish/fish/vendor_conf.d/gazec.fish",
+    include_str!("../shell/gazec.fish"),
 )];
 /// Python 环境的加载脚本：在用户配置读完后调整环境，并提供 `deactivate`。
 pub const PYTHON: &[(&str, &str)] = &[
@@ -27,16 +27,16 @@ pub const PYTHON: &[(&str, &str)] = &[
 /// 的目录。用于 WSL 发行版和远端主机。
 pub const LAUNCH: &[(&str, &str)] = &[("wsl.sh", include_str!("../shell/wsl.sh"))];
 /// Bash 和 Zsh 共用的远端打开命令。
-const REMOTE_OPEN: &[(&str, &str)] = &[("winc-open.sh", include_str!("../shell/winc-open.sh"))];
+const REMOTE_OPEN: &[(&str, &str)] = &[("gazec-open.sh", include_str!("../shell/gazec-open.sh"))];
 
 /// 远端主机上默认放集成脚本的目录，相对于用户的主目录：服务程序安装目录下的 `shell`。
-pub const REMOTE_DIR: &str = ".winc-server/shell";
+pub const REMOTE_DIR: &str = ".gazec-server/shell";
 
 /// 把 shell 集成脚本写到远端：第一个参数是服务程序的安装目录，其后是成对的相对路径和内容。
 /// 默认目录和相对目录按登录时的主目录解释。成功后返回脚本目录的绝对路径，供切换到项目目录后
 /// 启动 shell 使用。每次写到独立的临时文件再改名，多个客户端可以同时连接。
 pub const REMOTE_INSTALL: &str = concat!(
-    r#"umask 077; case $1 in "") d=$HOME/.winc-server ;; "~/"*) d=$HOME/${1#"~/"} ;; "#,
+    r#"umask 077; case $1 in "") d=$HOME/.gazec-server ;; "~/"*) d=$HOME/${1#"~/"} ;; "#,
     r#"/*|[A-Za-z]:/*) d=$1 ;; *) d=$HOME/$1 ;; esac; d=$d/shell; shift; "#,
     r#"while [ $# -gt 1 ]; do f=$d/$1; tmp=$f.new.$$; "#,
     r#"mkdir -p "${f%/*}" && (set -C; printf %s "$2" > "$tmp") || exit 1; "#,
@@ -45,17 +45,17 @@ pub const REMOTE_INSTALL: &str = concat!(
 
 /// [`remote_command`] 中代表随机数的记号：辅助进程启动 `ssh` 之前把它换成为这个终端生成的
 /// 随机数，脚本报告命令行时附带它。
-pub const REMOTE_NONCE: &str = "@WINC_NONCE@";
+pub const REMOTE_NONCE: &str = "@GAZEC_NONCE@";
 
 /// `sh -c` 的参数依次为脚本目录、提示符开关、Python 环境（开关或环境的目录）、指定的
 /// shell、远端打开开关和随机数。随机数必须放在最后，以免辅助进程误替换目录或程序名中的相同记号。
 const REMOTE_START: &str = concat!(
     r#"[ -n "$4" ] && export SHELL=$4; d=$1; "#,
     r#"[ -r "$d/wsl.sh" ] && "#,
-    r#"{ [ "$2" = 0 ] && export WINC_PROMPT=0; "#,
-    r#"case $3 in 0) export WINC_PYTHON=0 ;; 1) ;; "#,
-    r#""~"*) export WINC_PYTHON_ENV="$HOME${3#"~"}" ;; *) export WINC_PYTHON_ENV="$3" ;; esac; "#,
-    r#"WINC_NONCE=$6 WINC_REMOTE_OPEN=$5 exec sh "$d/wsl.sh" "$d"; }; "#,
+    r#"{ [ "$2" = 0 ] && export GAZEC_PROMPT=0; "#,
+    r#"case $3 in 0) export GAZEC_PYTHON=0 ;; 1) ;; "#,
+    r#""~"*) export GAZEC_PYTHON_ENV="$HOME${3#"~"}" ;; *) export GAZEC_PYTHON_ENV="$3" ;; esac; "#,
+    r#"GAZEC_NONCE=$6 GAZEC_REMOTE_OPEN=$5 exec sh "$d/wsl.sh" "$d"; }; "#,
     r#"exec "${SHELL:-/bin/sh}" -l"#,
 );
 
@@ -98,7 +98,7 @@ pub fn remote_command(
     let remote_open = u8::from(remote_open);
     let dir = single_quoted(dir);
     format!(
-        "exec sh -c '{REMOTE_START}' winc {dir} {prompt} {python} {shell} {remote_open} {REMOTE_NONCE}"
+        "exec sh -c '{REMOTE_START}' gazec {dir} {prompt} {python} {shell} {remote_open} {REMOTE_NONCE}"
     )
 }
 
@@ -116,19 +116,20 @@ mod tests {
         // 整个脚本包在单引号里：其中不能有单引号；`!` 在 tcsh 的单引号里仍然引出历史。
         assert!(!REMOTE_START.contains(['\'', '!', '\n']));
         let command = remote_command(false, "1", None, true, "/srv/shell");
-        assert!(command.ends_with("' winc '/srv/shell' 0 '1' '' 1 @WINC_NONCE@"));
-        let chosen = remote_command(true, "0", Some("/it's/fish"), false, "/it's/@WINC_NONCE@");
+        assert!(command.ends_with("' gazec '/srv/shell' 0 '1' '' 1 @GAZEC_NONCE@"));
+        let chosen = remote_command(true, "0", Some("/it's/fish"), false, "/it's/@GAZEC_NONCE@");
         assert!(
-            chosen
-                .ends_with(r"' winc '/it'\''s/@WINC_NONCE@' 1 '0' '/it'\''s/fish' 0 @WINC_NONCE@")
+            chosen.ends_with(
+                r"' gazec '/it'\''s/@GAZEC_NONCE@' 1 '0' '/it'\''s/fish' 0 @GAZEC_NONCE@"
+            )
         );
         let names: Vec<_> = remote().map(|(name, _)| name).collect();
         assert!(names.contains(&"wsl.sh") && names.contains(&"zsh/.zshenv"));
-        assert!(names.contains(&"winc-open.sh"));
+        assert!(names.contains(&"gazec-open.sh"));
         assert_eq!(names.len(), 8);
     }
 
-    /// 集成脚本写到服务程序安装目录下的 `shell`：目录留空时是 `~/.winc-server`，`~/` 开头的
+    /// 集成脚本写到服务程序安装目录下的 `shell`：目录留空时是 `~/.gazec-server`，`~/` 开头的
     /// 和其他相对目录从主目录算起，绝对路径原样使用。
     #[cfg(unix)]
     #[test]
@@ -140,14 +141,21 @@ mod tests {
             ("", home.join(REMOTE_DIR)),
             ("relative", home.join("relative/shell")),
             (
-                "~/.local/share/winc-server",
-                home.join(".local/share/winc-server/shell"),
+                "~/.local/share/gazec-server",
+                home.join(".local/share/gazec-server/shell"),
             ),
             (absolute.to_str().unwrap(), absolute.join("shell")),
         ];
         for (root, folder) in cases {
             let output = std::process::Command::new("sh")
-                .args(["-c", REMOTE_INSTALL, "winc", root, "zsh/.zshenv", "content"])
+                .args([
+                    "-c",
+                    REMOTE_INSTALL,
+                    "gazec",
+                    root,
+                    "zsh/.zshenv",
+                    "content",
+                ])
                 .env("HOME", &home)
                 .output()
                 .unwrap();

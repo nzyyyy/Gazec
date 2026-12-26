@@ -118,7 +118,7 @@ fn commits_can_be_reordered_dropped_squashed_and_reworded() {
     assert!(root.join("d").exists() && !root.join("e").exists());
     assert_eq!(std::fs::read_to_string(root.join("a")).unwrap(), "changed");
     // 待办文件不留在仓库里。
-    let todo = run(&root, &["rev-parse", "--git-path", "winc-rebase-todo"]);
+    let todo = run(&root, &["rev-parse", "--git-path", "gazec-rebase-todo"]);
     assert!(!root.join(todo.trim()).exists());
     let _ = remove_repo(&root);
 }

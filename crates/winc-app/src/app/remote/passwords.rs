@@ -82,7 +82,7 @@ pub(in crate::app) fn forget_all() {
 
 fn spawn(task: impl FnOnce() + Send + 'static) {
     let _ = std::thread::Builder::new()
-        .name("winc-credentials".into())
+        .name("gazec-credentials".into())
         .spawn(task);
 }
 

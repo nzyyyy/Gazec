@@ -200,12 +200,12 @@ fn update_watches(
         let added = watcher.watch(path, *mode);
         match added {
             Ok(()) => drop(now.insert(path.clone(), *mode)),
-            Err(error) => eprintln!("winc: {error}"),
+            Err(error) => eprintln!("gazec: {error}"),
         }
     }
     #[cfg(not(windows))]
     if let Err(error) = paths.commit() {
-        eprintln!("winc: {error}");
+        eprintln!("gazec: {error}");
     }
     let changed = now != *watched;
     *watched = now;
@@ -334,7 +334,7 @@ mod tests {
         use notify::event::{CreateKind, EventKind, ModifyKind, RenameMode};
 
         let dir = Path::new("/plugins");
-        let temp = dir.join("~winc-plugin-1-0/data/plugin.json");
+        let temp = dir.join("~gazec-plugin-1-0/data/plugin.json");
         let event = |kind, paths: &[&Path]| {
             let event = notify::Event::new(kind);
             (paths.iter()).fold(event, |event, path| event.add_path(path.to_path_buf()))
@@ -346,7 +346,7 @@ mod tests {
             &event(create, &[&dir.join("acme/plugin.json")])
         ));
         let rename = EventKind::Modify(ModifyKind::Name(RenameMode::Both));
-        let moved = [dir.join("~winc-plugin-1-0/data"), dir.join("acme")];
+        let moved = [dir.join("~gazec-plugin-1-0/data"), dir.join("acme")];
         assert!(!only_temp(dir, &event(rename, &[&moved[0], &moved[1]])));
         assert!(!only_temp(dir, &event(create, &[])));
     }
@@ -356,22 +356,22 @@ mod tests {
     fn a_missing_target_is_noticed_through_its_parents() {
         use notify::event::{CreateKind, DataChange, EventKind, ModifyKind};
 
-        let targets = [PathBuf::from("/home/me/winc/plugins")];
+        let targets = [PathBuf::from("/home/me/gazec/plugins")];
         let reads = ReadDirs::default();
         let event = |kind, path: &str| notify::Event::new(kind).add_path(path.into());
         let create = EventKind::Create(CreateKind::Folder);
         let write = EventKind::Modify(ModifyKind::Data(DataChange::Content));
-        assert!(relevant(&targets, &reads, &event(create, "/home/me/winc")));
+        assert!(relevant(&targets, &reads, &event(create, "/home/me/gazec")));
         assert!(relevant(
             &targets,
             &reads,
-            &event(create, "/home/me/winc/plugins")
+            &event(create, "/home/me/gazec/plugins")
         ));
-        assert!(!relevant(&targets, &reads, &event(write, "/home/me/winc")));
+        assert!(!relevant(&targets, &reads, &event(write, "/home/me/gazec")));
         assert!(!relevant(
             &targets,
             &reads,
-            &event(create, "/home/me/winc/themes")
+            &event(create, "/home/me/gazec/themes")
         ));
     }
 

@@ -83,7 +83,7 @@ fn jump_to_source_opens_the_selected_combined_section_at_its_caret() {
 
 /// 「未提交的更改」标签的样子：浅色和深色，开头和滚到中间（段头吸顶）。
 ///
-/// 运行：`cargo test -p winc-app shoot_combined -- --ignored`，图片写到 `WINC_SNAPSHOT_DIR`
+/// 运行：`cargo test -p winc-app shoot_combined -- --ignored`，图片写到 `GAZEC_SNAPSHOT_DIR`
 /// （默认为临时目录下的 `winc-snapshots`）。
 #[test]
 #[ignore = "截图，手动运行"]

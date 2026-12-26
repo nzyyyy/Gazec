@@ -106,7 +106,7 @@ impl Upload {
             std::fs::create_dir_all(dir)?;
         }
         let serial = NEXT.fetch_add(1, Ordering::Relaxed);
-        let name = format!(".winc-upload-{}-{id}-{serial}", std::process::id());
+        let name = format!(".gazec-upload-{}-{id}-{serial}", std::process::id());
         let path = dir.join(name);
         let mut options = std::fs::OpenOptions::new();
         options.read(true).write(true).create_new(true);

@@ -6,7 +6,7 @@ use super::*;
 fn entities_that_expand_to_tags_are_found() {
     assert!(!declares_markup("<p>a &amp; b</p>"));
     assert!(!declares_markup(
-        r#"<!DOCTYPE html [<!ENTITY nbsp "&#160;"><!ENTITY name 'Winc'>]><html/>"#
+        r#"<!DOCTYPE html [<!ENTITY nbsp "&#160;"><!ENTITY name 'Gazec'>]><html/>"#
     ));
     assert!(declares_markup(
         r#"<!DOCTYPE html [<!ENTITY a "<b>&a0;</b>">]><html/>"#

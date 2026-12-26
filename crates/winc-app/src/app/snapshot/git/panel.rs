@@ -33,7 +33,7 @@ fn panel_app(name: &str, dark: bool) -> Option<(App, PathBuf)> {
 /// 文件历史的标签；状态栏的面板开关（`git-panel-status`）；设置中的「日志位置」
 /// （`git-panel-settings`）。
 ///
-/// 运行：`WINC_SNAPSHOT_DIR=… cargo test -p winc-app shoot_git_panel -- --ignored`。
+/// 运行：`GAZEC_SNAPSHOT_DIR=… cargo test -p winc-app shoot_git_panel -- --ignored`。
 #[test]
 #[ignore = "截图，手动运行"]
 fn shoot_git_panel() {

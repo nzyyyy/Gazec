@@ -2,7 +2,7 @@
 //!
 //! 系统接口的行为随 Windows 版本变化。发布的版本由 `release/windows/conpty.ps1` 固定，控制台在
 //! 同目录的 `OpenConsole.exe` 中运行，各系统上行为一致。文件缺失、无法加载或创建失败时使用系统
-//! 接口；环境变量 `WINC_SYSTEM_CONPTY=1` 强制使用系统接口，用于排查问题。
+//! 接口；环境变量 `GAZEC_SYSTEM_CONPTY=1` 强制使用系统接口，用于排查问题。
 //!
 //! 系统接口在运行时取：Windows 10 1809 以前没有，本程序仍能启动，新建终端时报错。
 
@@ -130,7 +130,7 @@ impl Api {
 
 /// 加载 `winc-pty` 旁边的 `conpty.dll`；未发布、被环境变量禁用或无法加载时返回 `None`。
 fn load() -> Option<Api> {
-    if std::env::var_os("WINC_SYSTEM_CONPTY").is_some_and(|value| value == "1") {
+    if std::env::var_os("GAZEC_SYSTEM_CONPTY").is_some_and(|value| value == "1") {
         return None;
     }
     let exe = std::env::current_exe().ok()?;

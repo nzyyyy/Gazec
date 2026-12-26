@@ -7,7 +7,7 @@ format-cancelled = 已取消
 ## 设置中的格式化工具行。
 
 format-tool-custom = 自定义
-format-tool-from-project = 由项目设置（.winc/config.json）指定
+format-tool-from-project = 由项目设置（.gazec/config.json）指定
 format-tool-auto = 自动
 format-tool-auto-reason = 自动 · 根据 { $reason }
 format-tool-auto-installed = 自动 · 已安装
@@ -41,7 +41,7 @@ format-approval-on-save-what = 项目设置开启的「保存时{ $task ->
         [fix] 修复
        *[other] 格式化
     }」
-format-approval-on-save-detail = 此项目的 .winc/config.json 要求每次保存前先{ $task ->
+format-approval-on-save-detail = 此项目的 .gazec/config.json 要求每次保存前先{ $task ->
         [fix] 修复
        *[other] 格式化
     }。{ $task ->
@@ -52,7 +52,7 @@ format-approval-project-command = 项目设置中的{ $task ->
         [fix] 修复
        *[other] 格式化
     }命令
-format-approval-project-command-detail = 命令来自 .winc/config.json：{ $command }
+format-approval-project-command-detail = 命令来自 .gazec/config.json：{ $command }
 format-approval-project-tool = 项目中的「{ $tool }」
 format-approval-project-tool-detail = { $path } 由此项目提供。请仅在信任此项目时运行。
 format-approval-allow-question = 允许{ $what }吗？
@@ -131,7 +131,7 @@ format-tool-turned-off = 已在设置中停用 { $language } 的{ $task ->
     }
 format-command-empty = 命令为空
 format-command-winc-dir-remote = { "{winc-dir}" } 仅适用于在本机运行的工具
-format-command-winc-dir-failed = 无法确定 Winc 所在的目录
+format-command-winc-dir-failed = 无法确定 Gazec 所在的目录
 format-command-unclosed-single-quote = 命令中的单引号未闭合
 format-command-unclosed-double-quote = 命令中的双引号未闭合
 format-no-formatter-installed = 未安装 { $language } 格式化工具（{ $names }）
@@ -167,12 +167,12 @@ format-json-builtin = 内置 JSON
 
 format-install-title = 安装格式化工具
 format-install-not-found-one = 未找到「{ $tool }」。
-format-install-not-found-many = 未找到格式化工具。安装以下任一工具后，Winc 将使用第一个已安装的工具：{ $tools }。
+format-install-not-found-many = 未找到格式化工具。安装以下任一工具后，Gazec 将使用第一个已安装的工具：{ $tools }。
 format-install-quoted = 「{ $name }」
 format-install-list-separator = 、
 format-install-intro =
-    Winc 不内置格式化和修复工具，使用系统或项目中已安装的工具。
-    安装后重试，无需重启 Winc。
+    Gazec 不内置格式化和修复工具，使用系统或项目中已安装的工具。
+    安装后重试，无需重启 Gazec。
 format-install-run-any = 在终端中运行以下任一命令（需先安装对应的包管理器）：
 format-install-run-here = 在终端中运行（本机可用）：
 format-install-other = 其他方式：

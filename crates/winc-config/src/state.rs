@@ -242,7 +242,7 @@ pub struct State {
     tool_choices: Vec<(PathBuf, bool)>,
     /// 用户同意运行的来自项目的命令，最近的在前，最多 [`MAX_TOOL_CHOICES`] 项。
     ///
-    /// 每项为（所在的目录，原文）：项目设置（`.winc/config.json`）中的命令记在项目的 `.winc`
+    /// 每项为（所在的目录，原文）：项目设置（`.gazec/config.json`）中的命令记在项目的 `.gazec`
     /// 目录下，`latexmkrc` 记在它所在的目录下。同意只对这份原文有效，改写后重新询问。
     approved_commands: Vec<(PathBuf, String)>,
     /// 用户批准的插件版本和权限：已安装的插件按标识保存，开发插件按目录保存。
@@ -1177,7 +1177,7 @@ impl State {
         self.tool_choices.truncate(MAX_TOOL_CHOICES);
     }
 
-    /// 是否用户同意过运行 `folder`（项目的 `.winc` 目录）的项目设置中的命令 `command`。
+    /// 是否用户同意过运行 `folder`（项目的 `.gazec` 目录）的项目设置中的命令 `command`。
     ///
     /// 按命令的原文比较：项目设置改写命令后不再算同意过。
     pub fn command_approved(&self, folder: &Path, command: &str) -> bool {
@@ -1313,7 +1313,7 @@ fn preferred_color(folder: &Path) -> usize {
 ///
 /// 各平台按自己的约定：
 ///
-/// - macOS：`~/Library/Application Support/winc/state.json`
+/// - macOS：`~/Library/Application Support/Gazec/state.json`
 /// - Linux：`$XDG_STATE_HOME/winc/state.json`，未设置时为 `~/.local/state/winc/state.json`
 /// - Windows：`%LOCALAPPDATA%\winc\state.json`（不随账户漫游：内容都是本机路径）
 ///
@@ -1338,11 +1338,11 @@ pub(crate) fn user_state_dir() -> Option<PathBuf> {
         std::env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)
             .or_else(home)
-            .map(|dir| dir.join("winc"))
+            .map(|dir| dir.join("gazec"))
     } else {
         crate::files::xdg_dir("XDG_STATE_HOME")
             .or_else(|| home().map(|home| home.join(".local").join("state")))
-            .map(|dir| dir.join("winc"))
+            .map(|dir| dir.join("gazec"))
     }
 }
 

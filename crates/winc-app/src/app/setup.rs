@@ -1,6 +1,6 @@
 //! 首次设置：第一次运行时开始页只显示语言、外观、主题和模块几项，点击「继续」后是快捷键一页
 //! （选用键位方案，或从本机的其他编辑器导入），点击「完成」后换回开始操作和最近目录。页面出现
-//! 之前播放一段启动动画：应用图标在窗口中央逐层出现（底板、丝带），停留片刻后淡出，
+//! 之前播放一段启动动画：应用图标在窗口中央逐层出现（底板、字母 G），停留片刻后淡出，
 //! 之后标题和各行逐个淡入。
 
 use std::time::Duration;
@@ -41,11 +41,11 @@ pub(in crate::app) const OUTRO: Duration = Duration::from_millis(380);
 /// 应用图标，与各平台安装包的图标同一份。
 pub(crate) const ICON: &str = include_str!("../../assets/icon.svg");
 
-/// 图标中底板和丝带两层各自开始的位置（SVG 源码中的标记）。
-const LAYERS: [&str; 2] = ["<!-- 四周透明 -->", "<!-- 丝带轮廓与折面 -->"];
+/// 图标中底板和字母 G两层各自开始的位置（SVG 源码中的标记）。
+const LAYERS: [&str; 2] = ["<!-- 四周透明 -->", "<!-- 字母 G轮廓与折面 -->"];
 
-/// 丝带从左到右显露时，裁剪矩形右边缘的起点和终点（SVG 用户单位）：略宽于丝带的左右两端。
-const RIBBON_SPAN: (f32, f32) = (150.0, 860.0);
+/// 字母 G从左到右显露时，裁剪矩形右边缘的起点和终点（SVG 用户单位）：略宽于字母 G的左右两端。
+const GLYPH_SPAN: (f32, f32) = (150.0, 860.0);
 
 /// 「首次设置」中快捷键一页的状态。
 #[derive(Debug, Default)]
@@ -206,25 +206,25 @@ pub(in crate::app) fn render_svg(source: &str, size: u32) -> Vec<u8> {
 
 /// 返回逐层出现进行到 `build`（0 到 1）时应用图标的 RGBA 像素，边长 `size`（物理像素）。
 ///
-/// 两层依次出现：底板淡入并从略小回弹到原大，丝带从左到右显露。`build` 为 1 时与应用图标相同。
-/// 图标的源码中找不到底板和丝带的标记时始终返回完整的图标。
+/// 两层依次出现：底板淡入并从略小回弹到原大，字母 G从左到右显露。`build` 为 1 时与应用图标相同。
+/// 图标的源码中找不到底板和字母 G的标记时始终返回完整的图标。
 pub(crate) fn logo_frame(size: u32, build: f32) -> Vec<u8> {
     let svg = posed(ICON, build).unwrap_or_else(|| ICON.to_owned());
     render_svg(&svg, size)
 }
 
 /// 返回逐层出现进行到 `build` 时图标源码 `icon` 的 SVG 源码：在各层外套一个分组，写入当前的
-/// 变换、不透明度和裁剪；找不到底板和丝带的标记时返回 `None`。
+/// 变换、不透明度和裁剪；找不到底板和字母 G的标记时返回 `None`。
 fn posed(icon: &str, build: f32) -> Option<String> {
     use std::fmt::Write as _;
     let tile_at = icon.find(LAYERS[0])?;
-    let ribbon_at = tile_at + icon[tile_at..].find(LAYERS[1])?;
-    let end = ribbon_at + icon[ribbon_at..].find("</svg>")?;
+    let glyph_at = tile_at + icon[tile_at..].find(LAYERS[1])?;
+    let end = glyph_at + icon[glyph_at..].find("</svg>")?;
 
     let tile_opacity = stage(build, 0.0, 0.26);
     let tile_scale = 0.82 + 0.18 * overshoot(span(build, 0.0, 0.42));
     let reveal = stage(build, 0.28, 0.82);
-    let right = RIBBON_SPAN.0 + (RIBBON_SPAN.1 - RIBBON_SPAN.0) * reveal;
+    let right = GLYPH_SPAN.0 + (GLYPH_SPAN.1 - GLYPH_SPAN.0) * reveal;
 
     let mut svg = String::with_capacity(icon.len() + 512);
     svg.push_str(&icon[..tile_at]);
@@ -234,7 +234,7 @@ fn posed(icon: &str, build: f32) -> Option<String> {
         svg,
         r#"<g opacity="{tile_opacity:.3}" transform="{about_center}">"#
     );
-    svg.push_str(&icon[tile_at..ribbon_at]);
+    svg.push_str(&icon[tile_at..glyph_at]);
     svg.push_str("</g>");
     let shown = format!(r#"<rect x="0" y="0" width="{right:.1}" height="1024"/>"#);
     let _ = write!(
@@ -242,7 +242,7 @@ fn posed(icon: &str, build: f32) -> Option<String> {
         r#"<defs><clipPath id="introReveal">{shown}</clipPath></defs>"#
     );
     svg.push_str(r#"<g clip-path="url(#introReveal)">"#);
-    svg.push_str(&icon[ribbon_at..end]);
+    svg.push_str(&icon[glyph_at..end]);
     svg.push_str("</g>");
     svg.push_str(&icon[end..]);
     Some(svg)

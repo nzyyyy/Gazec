@@ -751,7 +751,7 @@ fn operations_ask_through_the_askpass_program_and_keep_their_output() {
     let asked = root.join("asked");
     let program = root.join("askpass.sh");
     let body = format!(
-        "#!/bin/sh\necho \"$WINC_GIT_ASKPASS|$1\" >> '{}'\n\
+        "#!/bin/sh\necho \"$GAZEC_GIT_ASKPASS|$1\" >> '{}'\n\
          case \"$1\" in Username*) echo me;; *) echo s3cret;; esac\n",
         asked.display()
     );

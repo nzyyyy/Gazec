@@ -974,7 +974,7 @@ impl Formatter {
         };
         command
             .args(&args)
-            .env("WINC_FILE", file)
+            .env("GAZEC_FILE", file)
             .stderr(Stdio::piped());
         (command, args)
     }
@@ -1156,7 +1156,7 @@ fn tool_failed(
     output: String,
 ) -> FormatError {
     for line in stderr.lines() {
-        eprintln!("winc: {tool}: {line}");
+        eprintln!("gazec: {tool}: {line}");
     }
     let message = summary(stderr, tool, name).unwrap_or_else(|| match status.code() {
         Some(code) => t!("format-tool-error", tool = tool, code = code),

@@ -518,7 +518,7 @@ mod tests {
         let theme_xml = br#"<?xml version="1.0" encoding="UTF-8"?>
 <a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
   <a:themeElements>
-    <a:clrScheme name="Winc">
+    <a:clrScheme name="Gazec">
       <a:dk1><a:srgbClr val="1E293B"/></a:dk1>
       <a:lt1><a:srgbClr val="F8FAFC"/></a:lt1>
       <a:accent1><a:srgbClr val="2563EB"/></a:accent1>

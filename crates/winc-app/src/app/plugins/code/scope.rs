@@ -462,8 +462,8 @@ mod tests {
 
     #[test]
     fn cached_real_root_rejects_outside_path_without_canonicalizing() {
-        let missing = Path::new("/nonexistent-winc-root-for-scope-test");
-        let real = Path::new("/real-winc-root-for-scope-test");
+        let missing = Path::new("/nonexistent-gazec-root-for-scope-test");
+        let real = Path::new("/real-gazec-root-for-scope-test");
         let outside = Path::new("/outside/file.txt");
         let ws = super::super::workspace::Workspace::default();
         let receipt = ws.capture().bind(Some(outside)).unwrap();

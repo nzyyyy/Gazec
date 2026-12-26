@@ -39,7 +39,7 @@ const OPEN_TRIES: u64 = 5;
 pub fn serve_terminal() -> u8 {
     serve().unwrap_or_else(|error| {
         // 标准错误用于报告字节数，说明写到终端的输出中。
-        let _ = write!(io::stdout(), "winc-server: {error}\r\n");
+        let _ = write!(io::stdout(), "gazec-server: {error}\r\n");
         1
     })
 }

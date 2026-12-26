@@ -1035,12 +1035,12 @@ fn quoted(text: &str, kind: ShellKind) -> String {
 }
 
 /// 在 WSL 与 POSIX 远程主机上运行插件命令时，保存命令行的环境变量。
-pub(super) const RUN_LINE: &str = "WINC_RUN_LINE";
+pub(super) const RUN_LINE: &str = "GAZEC_RUN_LINE";
 
 /// 交给登录 shell 的一行：取出 [`RUN_LINE`] 中的命令行交给 `/bin/sh` 执行。只有单引号字符串和
 /// 普通的词，sh、bash、zsh、fish、tcsh 与 Nushell 都按原样读出，登录 shell 不解释命令行本身。
 pub(super) const LOGIN_RUN: &str =
-    r#"exec /bin/sh -c 'c=$WINC_RUN_LINE; unset WINC_RUN_LINE; eval "$c"'"#;
+    r#"exec /bin/sh -c 'c=$GAZEC_RUN_LINE; unset GAZEC_RUN_LINE; eval "$c"'"#;
 
 /// 返回后台运行时交给 `/bin/sh` 的一行：守着标准输入运行命令行 `line`。
 ///

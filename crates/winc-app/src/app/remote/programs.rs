@@ -28,13 +28,13 @@ pub(super) struct FailedDownload {
 
 /// 构建时记下的各个系统的服务进程：以空白分隔的 `系统:字节数:SHA-256`，SHA-256 为小写十六进制。
 /// 由发布流程在构建前给出（`release/common/servers.mjs`）。
-const MANIFEST: Option<&str> = option_env!("WINC_REMOTE_SERVERS");
+const MANIFEST: Option<&str> = option_env!("GAZEC_REMOTE_SERVERS");
 
 /// 指定服务进程所在目录的环境变量；未设置时在安装位置中查找（见 [`server_dirs`]）。
-const SERVER_DIR: &str = "WINC_SERVER_DIR";
+const SERVER_DIR: &str = "GAZEC_SERVER_DIR";
 
 /// 服务进程的文件名前缀，其后是它所运行的系统（写法见 [`Program::system`]）。
-const SERVER_PREFIX: &str = "winc-server-";
+const SERVER_PREFIX: &str = "gazec-server-";
 
 /// 下载一个服务进程最多等待的时间（秒）：程序有 1 到 3 MB。
 const DOWNLOAD_TIMEOUT: u64 = 300;
@@ -123,7 +123,7 @@ fn server_dirs() -> Vec<PathBuf> {
         if cfg!(target_os = "macos") {
             dirs.push(prefix.join("Resources"));
         } else if cfg!(unix) {
-            dirs.push(prefix.join("lib/winc"));
+            dirs.push(prefix.join("lib/gazec"));
         }
     }
     dirs
@@ -212,7 +212,7 @@ fn fetch(
     let content = match download(listed, on_progress) {
         Ok(content) => content,
         Err(reason) => {
-            let channels = option_env!("WINC_UPDATE_CHANNELS").unwrap_or_default();
+            let channels = option_env!("GAZEC_UPDATE_CHANNELS").unwrap_or_default();
             let url = server_url(channels, &listed.system);
             if let Some(slot) = on_failure {
                 *slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(FailedDownload {
@@ -349,7 +349,7 @@ fn read(path: &Path, listed: &Listed) -> Option<Vec<u8>> {
 ///
 /// 这个构建没有更新通道、下载失败或内容不对时返回给用户看的原因。
 fn download(listed: &Listed, on_progress: Option<&Progress>) -> Result<Vec<u8>, String> {
-    let channels = option_env!("WINC_UPDATE_CHANNELS").unwrap_or_default();
+    let channels = option_env!("GAZEC_UPDATE_CHANNELS").unwrap_or_default();
     let url =
         server_url(channels, &listed.system).ok_or_else(|| t!("workspace-remote-no-server"))?;
     let result = match on_progress {
@@ -369,7 +369,7 @@ fn download(listed: &Listed, on_progress: Option<&Progress>) -> Result<Vec<u8>, 
 }
 
 /// 返回系统 `system` 的服务进程在更新通道中的地址：通道（`channels` 中的第一个，写法见
-/// `updates::feeds`）下的 `winc-server-<版本>-<系统>`。没有通道时返回 `None`。
+/// `updates::feeds`）下的 `gazec-server-<版本>-<系统>`。没有通道时返回 `None`。
 fn server_url(channels: &str, system: &str) -> Option<String> {
     let (_, base) = channels.split_whitespace().next()?.split_once('=')?;
     let base = base.trim_end_matches('/');

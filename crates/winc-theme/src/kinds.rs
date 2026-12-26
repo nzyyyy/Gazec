@@ -59,7 +59,7 @@ pub enum FileGlyph {
     Java,
     /// Zig：闪电形 Z。
     Zig,
-    /// 项目文件（`.winc-project` 及其他编辑器的项目文件）：叠放的目录。
+    /// 项目文件（`.gazec-project` 及其他编辑器的项目文件）：叠放的目录。
     Project,
     /// 未识别的类型：空白的纸。
     Plain,
@@ -379,7 +379,7 @@ fn by_extension(ext: &str) -> Option<(FileGlyph, [u32; 2])> {
         "applescript" | "scpt" | "ahk" => (Shell, GREY),
 
         // 项目文件：Winc 及其他编辑器。
-        "winc-project" | "code-workspace" | "sublime-project" | "ipr" => (Project, PROJECT),
+        "gazec-project" | "code-workspace" | "sublime-project" | "ipr" => (Project, PROJECT),
         // 配置和数据。
         "json" | "jsonc" | "json5" | "jsonl" | "ndjson" | "geojson" | "topojson" | "jsonld"
         | "har" | "webmanifest" => (Json, YELLOW),

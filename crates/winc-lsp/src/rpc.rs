@@ -383,7 +383,7 @@ impl<M: Body + Send + 'static> Peer<M> {
 
         let writer = Arc::clone(&shared);
         let write_thread = std::thread::Builder::new()
-            .name("winc-rpc-writer".into())
+            .name("gazec-rpc-writer".into())
             .spawn(move || {
                 let mut stdin = BufWriter::new(Progress(stdin, &writer.progress));
                 while let Ok(output) = recv.recv() {
@@ -406,7 +406,7 @@ impl<M: Body + Send + 'static> Peer<M> {
             })?;
         let log_shared = Arc::clone(&shared);
         let log_thread = std::thread::Builder::new()
-            .name("winc-rpc-stderr".into())
+            .name("gazec-rpc-stderr".into())
             .spawn(move || {
                 let mut lines = Lines::default();
                 let mut emit = |line| {
@@ -426,7 +426,7 @@ impl<M: Body + Send + 'static> Peer<M> {
             })?;
         let reader = Arc::clone(&shared);
         let read_thread = std::thread::Builder::new()
-            .name("winc-rpc-reader".into())
+            .name("gazec-rpc-reader".into())
             .spawn(move || {
                 #[cfg(windows)]
                 let stdout = PipeReader(stdout, &reader.draining_done);
@@ -439,7 +439,7 @@ impl<M: Body + Send + 'static> Peer<M> {
                 reader.log_closed.notify_all();
             })?;
         std::thread::Builder::new()
-            .name("winc-rpc-monitor".into())
+            .name("gazec-rpc-monitor".into())
             .spawn(move || {
                 let ended = finish(&shared);
                 shared.draining_done.store(true, Ordering::Release);

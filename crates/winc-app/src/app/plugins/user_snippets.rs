@@ -1,6 +1,6 @@
 //! 用户和项目的代码片段文件：读取、随文件变化重新读取，以及编辑和自定义片段的命令。
 //!
-//! 用户片段位于配置目录下的 `snippets`，项目片段位于项目的 `.winc/snippets`。文件以语言标识命名，
+//! 用户片段位于配置目录下的 `snippets`，项目片段位于项目的 `.gazec/snippets`。文件以语言标识命名，
 //! `all.json` 适用于所有语言。插件的安装、更新和移除不涉及这两个目录，合并规则见
 //! [`SnippetIndex::apply_user`](super::snippets::SnippetIndex::apply_user)。
 
@@ -32,7 +32,7 @@ type Stamps = Vec<(OsString, u64, Option<Stamp>)>;
 pub(in crate::app) enum SnippetPlace {
     /// 配置目录下的 `snippets`。
     User = 0,
-    /// 项目的 `.winc/snippets`。
+    /// 项目的 `.gazec/snippets`。
     Project = 1,
 }
 
@@ -62,7 +62,7 @@ pub struct SnippetFiles {
 
 /// 读取 `folder` 中的片段文件，签名与 `known` 相同时返回 `None`。
 ///
-/// 项目目录来自仓库，`.winc`、`snippets` 和片段文件是符号链接时都不读取。用户目录允许符号链接。
+/// 项目目录来自仓库，`.gazec`、`snippets` 和片段文件是符号链接时都不读取。用户目录允许符号链接。
 /// 只读取普通文件，每个文件至多 [`MAX_FILE_BYTES`] 字节。
 fn read_folder(
     folder: &Path,
@@ -217,7 +217,7 @@ impl App {
                     .parent()?
                     .join("snippets"),
             ),
-            SnippetPlace::Project => Some(self.editor.root()?.join(".winc").join("snippets")),
+            SnippetPlace::Project => Some(self.editor.root()?.join(".gazec").join("snippets")),
         }
     }
 
@@ -320,7 +320,7 @@ impl App {
             );
         } else {
             for problem in &problems {
-                eprintln!("winc: {problem}");
+                eprintln!("gazec: {problem}");
             }
         }
         self.snippet_layers_changed();

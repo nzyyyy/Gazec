@@ -412,7 +412,7 @@ fn enqueue(task: Task) {
     };
     let (sender, receiver) = mpsc::channel::<Task>();
     let spawned = std::thread::Builder::new()
-        .name("winc-credentials".into())
+        .name("gazec-credentials".into())
         .spawn(move || {
             for task in receiver {
                 task();

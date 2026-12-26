@@ -21,7 +21,7 @@ struct Temp(PathBuf);
 
 impl Temp {
     fn new(name: &str) -> Temp {
-        let dir = std::env::temp_dir().join(format!("winc-pty-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gz-pty-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("home")).unwrap();
         // macOS 的临时目录位于 `/var`，该路径是指向 `/private/var` 的符号链接；shell 报告
@@ -228,7 +228,7 @@ impl Shell {
         assert_eq!(forged.exit, Some(0), "{forged:?}");
 
         // `printenv … || echo none` 在 bash、zsh、fish 里写法相同。
-        let leak = self.run("env | grep -c WINC_ ; printenv ZDOTDIR || echo none");
+        let leak = self.run("env | grep -c GAZEC_ ; printenv ZDOTDIR || echo none");
         assert_eq!(self.output(&leak), format!("0\n{expected_cwd}"));
 
         let cd = self.run("cd /usr");
@@ -299,14 +299,14 @@ fn only_ssh_shells_offer_winc_and_send_ordered_open_requests() {
     use winc_pty::scripts::{REMOTE_DIR, REMOTE_NONCE, remote, remote_command, single_quoted};
 
     for (shell, has_function) in [
-        ("bash", "declare -F winc >/dev/null"),
-        ("zsh", "(( $+functions[winc] ))"),
-        ("fish", "functions -q winc"),
+        ("bash", "declare -F gazec >/dev/null"),
+        ("zsh", "(( $+functions[gazec] ))"),
+        ("fish", "functions -q gazec"),
     ] {
         let Some(program) = find(shell) else { continue };
         let t = Temp::new(&format!("open-{shell}"));
-        t.write("home/.bash_profile", "PS1='winc-test> '\n");
-        t.write("home/.zshrc", "PS1='winc-test> '\n");
+        t.write("home/.bash_profile", "PS1='gazec-test> '\n");
+        t.write("home/.zshrc", "PS1='gazec-test> '\n");
         t.write("home/.config/fish/config.fish", "set fish_greeting\n");
         t.write("work/dir/a.rs", "");
         t.write("work/b.rs", "");
@@ -358,7 +358,7 @@ fn only_ssh_shells_offer_winc_and_send_ordered_open_requests() {
         let dir = single_quoted(deployed);
         let program_quoted = single_quoted(&program);
         let mut wsl = start(format!(
-            "SHELL={program_quoted} WINC_NONCE={REMOTE_NONCE} WINC_PROMPT=0 WINC_PYTHON=0 exec sh {dir}/wsl.sh {dir}"
+            "SHELL={program_quoted} GAZEC_NONCE={REMOTE_NONCE} GAZEC_PROMPT=0 GAZEC_PYTHON=0 exec sh {dir}/wsl.sh {dir}"
         ));
         assert_eq!(wsl.run(has_function).exit, Some(1), "WSL 启动脚本 {shell}");
         drop(wsl);
@@ -375,9 +375,9 @@ fn only_ssh_shells_offer_winc_and_send_ordered_open_requests() {
         // 2. 远端函数依次发送目录、原文件、行列号、特殊文件名和新文件。
         let mut ssh = start_ssh(true);
         assert_eq!(ssh.run(has_function).exit, Some(0), "SSH {shell}");
-        let usage = ssh.run("winc");
+        let usage = ssh.run("gazec");
         assert_eq!(usage.exit, Some(0));
-        assert_eq!(ssh.output(&usage), "Usage: winc <path[:line[:col]]|-> ...");
+        assert_eq!(ssh.output(&usage), "Usage: gazec <path[:line[:col]]|-> ...");
         assert!(ssh.opens.is_empty());
         let open = |path: PathBuf, directory, line, col| Event::Open {
             path: path.as_os_str().as_bytes().to_vec(),
@@ -388,7 +388,7 @@ fn only_ssh_shells_offer_winc_and_send_ordered_open_requests() {
         if shell == "zsh" {
             ssh.run("hook_log=$PWD/hook.log; chpwd() { print -r -- \"$PATH\" >> \"$hook_log\"; }; before=$PATH");
             assert_eq!(
-                ssh.run("winc dir && [[ $PATH == $before && ! -e $hook_log ]]")
+                ssh.run("gazec dir && [[ $PATH == $before && ! -e $hook_log ]]")
                     .exit,
                 Some(0)
             );
@@ -397,7 +397,7 @@ fn only_ssh_shells_offer_winc_and_send_ordered_open_requests() {
                 [open(work.join("dir"), true, 0, 0)]
             );
         }
-        let command = "winc . dir:5 b.rs dir/a.rs:42 dir/a.rs:42:5 '中文 空格;%.rs' existing.rs:42:5 link/fresh.rs > log";
+        let command = "gazec . dir:5 b.rs dir/a.rs:42 dir/a.rs:42:5 '中文 空格;%.rs' existing.rs:42:5 link/fresh.rs > log";
         assert_eq!(ssh.run(command).exit, Some(0), "{shell}");
         assert_eq!(
             std::mem::take(&mut ssh.opens),
@@ -417,21 +417,22 @@ fn only_ssh_shells_offer_winc_and_send_ordered_open_requests() {
             std::fs::read(work.join("log")).unwrap().is_empty(),
             "{shell}"
         );
-        let after = ssh.run("pwd; printenv WINC_REMOTE_OPEN || true; printenv WINC_NONCE || true");
+        let after =
+            ssh.run("pwd; printenv GAZEC_REMOTE_OPEN || true; printenv GAZEC_NONCE || true");
         assert_eq!(ssh.output(&after), work.display().to_string());
 
         // 3. 目录错误走 stderr，后续参数仍照常发送；检查只含位置后缀的边界情况。
-        let missing = ssh.run("winc missing/ > log 2> err");
+        let missing = ssh.run("gazec missing/ > log 2> err");
         assert_eq!(missing.exit, Some(1));
         assert!(ssh.opens.is_empty());
         assert!(std::fs::read(work.join("log")).unwrap().is_empty());
         assert_eq!(
             std::fs::read_to_string(work.join("err")).unwrap(),
-            "winc: no such directory: missing/\n"
+            "gazec: no such directory: missing/\n"
         );
         assert_eq!(
             ssh.run(
-                "winc missing/ 'nonexistent/../new:010' 'a:0:5' 'a:10:0' 'a:18446744073709551616'"
+                "gazec missing/ 'nonexistent/../new:010' 'a:0:5' 'a:10:0' 'a:18446744073709551616'"
             )
             .exit,
             Some(1)
@@ -446,7 +447,7 @@ fn only_ssh_shells_offer_winc_and_send_ordered_open_requests() {
             ],
             "{shell}"
         );
-        assert_eq!(ssh.run("winc '~' '~/new.rs'").exit, Some(0));
+        assert_eq!(ssh.run("gazec '~' '~/new.rs'").exit, Some(0));
         assert_eq!(
             std::mem::take(&mut ssh.opens),
             [
@@ -455,9 +456,9 @@ fn only_ssh_shells_offer_winc_and_send_ordered_open_requests() {
             ]
         );
         let bad = if shell == "fish" {
-            r"winc name\n"
+            r"gazec name\n"
         } else {
-            r"winc $'name\n'"
+            r"gazec $'name\n'"
         };
         assert_eq!(ssh.run(bad).exit, Some(1), "{shell}");
         assert!(ssh.opens.is_empty(), "{shell}");

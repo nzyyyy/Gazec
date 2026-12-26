@@ -100,9 +100,9 @@ fn cleanup_restores_a_plugin_left_in_an_interrupted_replace() {
     let dir = search_folder("plugin-interrupted-replace");
     let root = dir.join("plugins");
     let stage = |name: &str, marker: &str| {
-        let stage = root.join(format!("~winc-plugin-999999-{name}"));
+        let stage = root.join(format!("~gazec-plugin-999999-{name}"));
         write_manifest(&stage.join("previous"), "acme.kept", "Kept", "1.0.0");
-        winc_backend::fs::write(stage.join(".winc-keep"), marker.as_bytes()).unwrap();
+        winc_backend::fs::write(stage.join(".gazec-keep"), marker.as_bytes()).unwrap();
         stage
     };
     let (lost, present, kept) = (
@@ -285,9 +285,9 @@ fn project_prompt_is_bound_to_the_approved_plugin_instance() {
             format!(r#"{{"id":"tool","name":"{name}","version":"1.0.0","winc":">=0.2.0"}}"#);
         winc_backend::fs::write(folder.join("plugin.json"), manifest).unwrap();
     }
-    winc_backend::fs::create_dir_all(project.join(".winc")).unwrap();
+    winc_backend::fs::create_dir_all(project.join(".gazec")).unwrap();
     winc_backend::fs::write(
-        project.join(".winc/config.json"),
+        project.join(".gazec/config.json"),
         br#"{"plugins":{"active":{"tool":true}}}"#,
     )
     .unwrap();
@@ -304,7 +304,7 @@ fn project_prompt_is_bound_to_the_approved_plugin_instance() {
         "1.0.0",
         &[],
     );
-    let key = app.editor.root().unwrap().join(".winc/plugins/tool");
+    let key = app.editor.root().unwrap().join(".gazec/plugins/tool");
     app.state.approve_command_only(&key, "on");
     reload(&mut app, &root);
     assert!(!app.plugin_on(0));

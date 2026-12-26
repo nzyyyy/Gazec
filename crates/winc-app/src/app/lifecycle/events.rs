@@ -126,15 +126,7 @@ impl ApplicationHandler<UserEvent> for App {
         {
             use winit::platform::startup_notify::WindowAttributesExtStartupNotify;
             use winit::platform::wayland::WindowAttributesExtWayland;
-            use winit::platform::x11::ActiveEventLoopExtX11;
-            attributes = attributes.with_name("winc", "winc");
-            // X11 的停靠栏找不到桌面项（AppImage 不安装桌面项）时显示窗口自身的图标。Wayland 上
-            // 图标只由桌面项按 app_id 提供，不设置，也就不必解码。
-            if event_loop.is_x11()
-                && let Some(icon) = super::window_icon::window_icon()
-            {
-                attributes = attributes.with_window_icon(Some(icon));
-            }
+            attributes = attributes.with_name("gazec", "gazec");
             // 激活令牌：Wayland 上新窗口凭该令牌切换到前台，X11 上凭该令牌结束启动通知。
             if let Some(token) = self.opening.activation.take() {
                 attributes = attributes.with_activation_token(token);
@@ -152,7 +144,7 @@ impl ApplicationHandler<UserEvent> for App {
         let window = match event_loop.create_window(attributes) {
             Ok(window) => Arc::new(window),
             Err(e) => {
-                eprintln!("winc: 无法创建窗口：{e}");
+                eprintln!("gazec: 无法创建窗口：{e}");
                 self.give_up_window(event_loop);
                 return;
             }
@@ -242,7 +234,7 @@ impl ApplicationHandler<UserEvent> for App {
             match Renderer::with_font_system(window.clone(), self.palette.frame_bg, fonts) {
                 Ok(renderer) => renderer,
                 Err(e) => {
-                    eprintln!("winc: 无法初始化渲染：{e}");
+                    eprintln!("gazec: 无法初始化渲染：{e}");
                     self.give_up_window(event_loop);
                     return;
                 }
@@ -316,7 +308,7 @@ impl ApplicationHandler<UserEvent> for App {
                 Some(key) => winc_i18n::t!("workspace-font-missing-key", fonts = fonts, key = key),
                 None => winc_i18n::t!("workspace-font-missing", fonts = fonts),
             };
-            eprintln!("winc: {message}");
+            eprintln!("gazec: {message}");
             self.notify(NoticeKind::Warning, message);
         }
 

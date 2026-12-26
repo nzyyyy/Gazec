@@ -114,7 +114,7 @@ pub fn spawn_blocking(task: impl FnOnce() + Send + 'static) {
     let slot = Arc::new(Mutex::new(Some(Box::new(task) as Task)));
     let theirs = Arc::clone(&slot);
     let spawned = thread::Builder::new()
-        .name("winc-blocking".into())
+        .name("gazec-blocking".into())
         .spawn(move || {
             if let Some(task) = take(&theirs) {
                 task();
@@ -308,7 +308,7 @@ impl Pool {
         drop(state);
 
         let spawned = thread::Builder::new()
-            .name("winc-background".into())
+            .name("gazec-background".into())
             .spawn(move || self.work());
         if spawned.is_err() {
             // 线程创建失败（系统资源耗尽）：仍有其他线程时，任务留在队列中等它们领取；

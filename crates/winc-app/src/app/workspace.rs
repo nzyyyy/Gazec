@@ -91,7 +91,7 @@ pub(crate) struct DiskState {
     pub(in crate::app) open_alone: Option<PathBuf>,
     /// 正在提示可打开的项目文件（见 `App::sync_project_offer`）。
     pub(in crate::app) project_offer: Option<PathBuf>,
-    /// 侧栏项目徽章显示的仓库图标（`.winc/icon.*`）。
+    /// 侧栏项目徽章显示的仓库图标（`.gazec/icon.*`）。
     pub(in crate::app) project_icon: project_icon::ProjectIconState,
     /// 已收到目录变化通知后，统一处理变化的时刻。
     pub(in crate::app) changes_due: Option<Instant>,

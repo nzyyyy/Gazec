@@ -41,7 +41,7 @@ impl DisplayLink {
         let shared = Arc::new((Mutex::new(State::default()), Condvar::new()));
         let state = Arc::clone(&shared);
         let thread = std::thread::Builder::new()
-            .name("winc-display-link".into())
+            .name("gazec-display-link".into())
             .spawn(move || run(&state, &refresh, &tick))
             .ok()?;
         Some(DisplayLink {

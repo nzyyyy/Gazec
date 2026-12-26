@@ -74,7 +74,7 @@ impl Registry for Fake {
 fn menu() -> Menu<'static> {
     let (file, folder) = menu_labels(Locale::ZhCn);
     Menu {
-        exe: Path::new(r"C:\Program Files\Winc\winc.exe"),
+        exe: Path::new(r"C:\Program Files\Gazec\winc.exe"),
         file,
         folder,
     }

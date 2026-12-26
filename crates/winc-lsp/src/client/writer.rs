@@ -85,7 +85,7 @@ pub(super) fn process(
     let read_shared = Arc::clone(shared);
     let read_send = send.clone();
     let reader = std::thread::Builder::new()
-        .name("winc-lsp-reader".into())
+        .name("gazec-lsp-reader".into())
         .spawn(move || {
             let files = FileWatch::new(
                 root,
@@ -99,11 +99,11 @@ pub(super) fn process(
         })?;
     let stderr_shared = Arc::clone(shared);
     let stderr_reader = std::thread::Builder::new()
-        .name("winc-lsp-stderr".into())
+        .name("gazec-lsp-stderr".into())
         .spawn(move || read_stderr(stderr, &stderr_shared))?;
     let watch_shared = Arc::clone(shared);
     let watcher = std::thread::Builder::new()
-        .name("winc-lsp-watch".into())
+        .name("gazec-lsp-watch".into())
         .spawn(move || watch(process, &send, &watch_shared))?;
 
     let result = run(BufWriter::new(stdin), &initialize, recv, shared);

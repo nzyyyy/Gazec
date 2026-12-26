@@ -41,7 +41,7 @@ pub fn run(command: Command, args: Vec<OsString>) -> ExitCode {
     match command(args, &mut out).and_then(|code| out.flush().map(|()| code)) {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
-            eprintln!("winc-server: {error}");
+            eprintln!("gazec-server: {error}");
             ExitCode::FAILURE
         }
     }
@@ -226,8 +226,8 @@ fn listening(args: Vec<OsString>, out: &mut dyn Write) -> io::Result<u8> {
 
 /// 准备粘贴到终端的文件的存放目录，输出它的路径。
 ///
-/// Windows 上是 `%LOCALAPPDATA%\winc\paste`，其他系统上是 `$XDG_CACHE_HOME/winc/paste`（没有设置时
-/// 为 `~/.cache/winc/paste`）。顺便删掉 7 天前传上来的文件，目录不会越积越大。
+/// Windows 上是 `%LOCALAPPDATA%\winc\paste`，其他系统上是 `$XDG_CACHE_HOME/gazec/paste`（没有设置时
+/// 为 `~/.cache/gazec/paste`）。顺便删掉 7 天前传上来的文件，目录不会越积越大。
 fn paste_dir(_: Vec<OsString>, out: &mut dyn Write) -> io::Result<u8> {
     const KEEP: Duration = Duration::from_secs(7 * 24 * 60 * 60);
     #[cfg(windows)]
@@ -238,7 +238,7 @@ fn paste_dir(_: Vec<OsString>, out: &mut dyn Write) -> io::Result<u8> {
         Some(base) => base,
         None => home()?.join(".cache"),
     };
-    let dir = base.join("winc").join("paste");
+    let dir = base.join("gazec").join("paste");
     std::fs::create_dir_all(&dir)?;
     #[cfg(unix)]
     {
@@ -294,10 +294,11 @@ mod tests {
     #[test]
     #[allow(clippy::disallowed_methods, reason = "测试只访问本机的临时目录")]
     fn resolve_reports_a_folder_a_file_or_the_nearest_folder() {
-        let root = std::env::temp_dir().join(format!("winc-server-resolve-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("gazec-server-resolve-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("project")).unwrap();
-        std::fs::write(root.join("project/app.winc-project"), "{}").unwrap();
+        std::fs::write(root.join("project/app.gazec-project"), "{}").unwrap();
         // 与 `resolve` 相同地取真实路径：Windows 上去掉 `\\?\` 前缀，其中的 `/` 才是分隔符。
         let home = real(&root);
         let wire = |path: &Path| String::from_utf8(host_path::wire(path)).unwrap();
@@ -308,9 +309,9 @@ mod tests {
             (vec![wire(&home.join("project"))], 0)
         );
         assert_eq!(
-            resolved(&home, "project/app.winc-project"),
+            resolved(&home, "project/app.gazec-project"),
             (
-                vec![format!("{}/app.winc-project", wire(&home.join("project")))],
+                vec![format!("{}/app.gazec-project", wire(&home.join("project")))],
                 FILE
             )
         );

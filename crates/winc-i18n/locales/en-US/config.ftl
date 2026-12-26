@@ -21,7 +21,7 @@ config-custom-theme-root-not-object = The top level of the theme file should be 
 config-custom-theme-unknown-base = No built-in theme “{ $value }” for base; ignored
 config-custom-theme-invalid-color = { $name } should be a #RRGGBB or #RGB color; ignored
 
-## 运行配置（.winc/run.json）。
+## 运行配置（.gazec/run.json）。
 
 config-run-read-failed = Couldn’t read ({ $error }); ignored
 config-run-unsupported-key = Unsupported field { $key }; ignored
@@ -33,7 +33,7 @@ config-run-template-note = Each entry requires name and command (or dependsOn); 
 config-debug-template-note = Debug entries require name and type. Remove the slashes to use this example.
 config-debug-draft-build = <command that builds the program with debug information>
 config-debug-draft-program = <path of the built program>
-config-debug-draft-invalid = .winc/run.json has errors. Fix them and try again
+config-debug-draft-invalid = .gazec/run.json has errors. Fix them and try again
 
 ## Problems with setting values.
 
@@ -241,7 +241,7 @@ config-plugin-bad-nearest = { $key } looks for { $value }, which isn’t a singl
 config-plugin-permission-variable = { $key } uses { $value }, but a permission can only use { "${plugin:dir}" }
 config-plugin-plugin-dir-field = { $key } uses { "${plugin:dir}" }, which only "command", "args" and "cwd" can use
 config-plugin-lookup-env = { $key } sets { $value }, which changes how programs are found or loaded and needs the "process" permission
-config-plugin-reserved-env = { $key } sets { $value }, but names that start with "WINC_" are reserved for Winc
+config-plugin-reserved-env = { $key } sets { $value }, but names that start with "GAZEC_" or "WINC_" are reserved for Gazec
 config-plugin-direct-arguments = { $key } is { $value }, but with "shell": false it names only the program. Put the arguments in "args"
 config-plugin-uncovered-command = { $field }: Permission doesn’t cover { $command }
 config-plugin-save-conflict = { $key } can’t be used when "{ $other }" is { $value }

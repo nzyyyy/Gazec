@@ -154,7 +154,7 @@ impl SaveJob {
                     })
                     .inspect_err(|e| {
                         eprintln!(
-                            "winc: 无法为保存后的文件 {} 重建索引（{e}）",
+                            "gazec: 无法为保存后的文件 {} 重建索引（{e}）",
                             self.target.display()
                         )
                     })

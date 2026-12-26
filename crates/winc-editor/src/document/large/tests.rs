@@ -391,7 +391,7 @@ fn positions_inside_long_lines_are_indexed() {
 
 /// 大文件上的编辑耗时：在文件中部键入、删除行、撤销，以及保存。
 ///
-/// 用 `WINC_MEASURE_FILE=<文件> cargo test --release -p winc-editor measure_large_file_editing
+/// 用 `GAZEC_MEASURE_FILE=<文件> cargo test --release -p winc-editor measure_large_file_editing
 /// -- --ignored --nocapture` 运行。文件会被改写，须使用可以丢弃的副本；未设置环境变量时跳过。
 #[test]
 #[ignore]
@@ -402,7 +402,7 @@ fn measure_large_file_editing() {
 
     use crate::{Command, Document, DocumentId};
 
-    let Some(path) = std::env::var_os("WINC_MEASURE_FILE") else {
+    let Some(path) = std::env::var_os("GAZEC_MEASURE_FILE") else {
         return;
     };
     let start = Instant::now();
@@ -444,12 +444,12 @@ fn multibyte_characters_survive_read_boundaries() {
 
 /// 打开大文件的耗时和行索引的大小；只建索引，不改写文件。
 ///
-/// 用 `WINC_MEASURE_FILE=<文件> cargo test --release -p winc-editor measure_large_file_open
+/// 用 `GAZEC_MEASURE_FILE=<文件> cargo test --release -p winc-editor measure_large_file_open
 /// -- --ignored --nocapture` 运行；未设置环境变量时跳过。
 #[test]
 #[ignore]
 fn measure_large_file_open() {
-    let Some(path) = std::env::var_os("WINC_MEASURE_FILE") else {
+    let Some(path) = std::env::var_os("GAZEC_MEASURE_FILE") else {
         return;
     };
     let start = std::time::Instant::now();

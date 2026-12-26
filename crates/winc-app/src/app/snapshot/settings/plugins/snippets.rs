@@ -193,7 +193,7 @@ fn customize_snippet_appends_the_entry_and_keeps_existing_entries() {
 
     // 自定义到项目时新建项目片段文件。
     customize(&mut app, true);
-    let project = fs::read_to_string(dir.join(".winc/snippets/rust.json")).unwrap();
+    let project = fs::read_to_string(dir.join(".gazec/snippets/rust.json")).unwrap();
     assert!(project.starts_with("{\n  \"Helper\": {\n"), "{project}");
 
     delete_for_test(&dir).unwrap();

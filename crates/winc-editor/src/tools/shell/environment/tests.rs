@@ -48,7 +48,7 @@ fn a_fake_login_shell_is_asked_and_waited_for() {
     let vars = login_shell(shell.as_os_str(), TOOL_TIMEOUT).unwrap();
     let get = |name: &str| vars.iter().find(|(n, _)| n == name).map(|(_, v)| v.clone());
     assert_eq!(get("PATH"), std::env::var_os("PATH"));
-    assert_eq!(get("WINC_RESOLVING_ENVIRONMENT"), None);
+    assert_eq!(get("GAZEC_RESOLVING_ENVIRONMENT"), None);
 
     // 一直不退出的 shell（例如 `.zshrc` 在等待输入，或用 `exec` 启动了交互式程序）：
     // 到时间即放弃。

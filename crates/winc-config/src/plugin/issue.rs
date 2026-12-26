@@ -471,7 +471,7 @@ pub(crate) enum Reason {
     PluginDirField,
     /// 没有 `process` 权限的命令设置了改变程序查找或加载的环境变量。
     LookupEnv(String),
-    /// 环境变量名以 Winc 保留的 `WINC_` 开头。
+    /// 环境变量名以保留的 `GAZEC_` 或 `WINC_` 开头。
     ReservedEnv(String),
     /// 引用的问题模式名称未定义，另附可用的名称。
     UnknownPattern(String, String),

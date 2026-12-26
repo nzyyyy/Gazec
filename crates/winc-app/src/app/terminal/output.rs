@@ -103,10 +103,10 @@ pub(crate) fn prune_in_background(dir: PathBuf, keep: HashSet<String>) {
         }
     };
     let spawned = std::thread::Builder::new()
-        .name("winc-terminal-outputs".to_owned())
+        .name("gazec-terminal-outputs".to_owned())
         .spawn(prune);
     if let Err(error) = spawned {
-        eprintln!("winc: 无法清理终端输出：{error}");
+        eprintln!("gazec: 无法清理终端输出：{error}");
     }
 }
 

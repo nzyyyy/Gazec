@@ -147,14 +147,13 @@ fn handler(target: Target, helper: Helper) -> RemoteHandler {
         match request {
             RemoteRequest::Start { command, size } => {
                 let (target, to, channel) = (target.clone(), helper.clone(), Arc::clone(channel));
-                let spawned =
-                    thread::Builder::new()
-                        .name("winc 远端终端读".into())
-                        .spawn(move || {
-                            let code = relay(&target, size, &command, &channel, &to);
-                            channel.close();
-                            to.send(RemoteEvent::End(code.ok()));
-                        });
+                let spawned = thread::Builder::new()
+                    .name("gazec 远端终端读".into())
+                    .spawn(move || {
+                        let code = relay(&target, size, &command, &channel, &to);
+                        channel.close();
+                        to.send(RemoteEvent::End(code.ok()));
+                    });
                 if spawned.is_err() {
                     helper.send(RemoteEvent::End(None));
                 }
@@ -185,7 +184,7 @@ fn relay(
     channel.wait(|_| true)?.stopper = Some(output.stopper());
     let writer = Arc::clone(channel);
     thread::Builder::new()
-        .name("winc 远端终端写".into())
+        .name("gazec 远端终端写".into())
         .spawn(move || write(input, &writer))?;
 
     let mut buf = vec![0; 32 << 10];

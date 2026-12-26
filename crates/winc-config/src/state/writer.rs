@@ -42,7 +42,7 @@ fn queue() -> Option<&'static Sender<Job>> {
     static QUEUE: OnceLock<Option<Sender<Job>>> = OnceLock::new();
     let start = || {
         let (sender, receiver) = mpsc::channel();
-        let thread = std::thread::Builder::new().name("winc-state".into());
+        let thread = std::thread::Builder::new().name("gazec-state".into());
         thread.spawn(move || run(&receiver)).ok().map(|_| sender)
     };
     QUEUE.get_or_init(start).as_ref()

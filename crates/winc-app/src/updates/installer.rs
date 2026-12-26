@@ -70,7 +70,7 @@ impl Kind {
 
 /// 读取主程序旁的标记；没有标记或类型不认识时视为便携版。
 fn kind_at(exe: &Path) -> Option<Kind> {
-    let marker = std::fs::read_to_string(exe.parent()?.join("winc-installation")).ok()?;
+    let marker = std::fs::read_to_string(exe.parent()?.join("gazec-installation")).ok()?;
     match marker.trim() {
         "nsis" => Some(Kind::Nsis),
         "msi" => Some(Kind::Msi),
@@ -101,7 +101,7 @@ pub fn prepare(
     progress: &dyn Fn(u8),
 ) -> Result<PathBuf, String> {
     let kind = kind_at(exe).ok_or_else(|| t!("settings-updates-error-location").to_owned())?;
-    let dir = std::env::temp_dir().join("winc-update");
+    let dir = std::env::temp_dir().join("gazec-update");
     prepare_in(&dir, item, key, kind, progress)
 }
 
@@ -138,7 +138,7 @@ fn prepare_in(
 ///
 /// 避免安装失败后静默重启旧版又立刻进入下一轮更新死循环。
 pub fn take_last_error() -> Option<String> {
-    let dir = std::env::temp_dir().join("winc-update");
+    let dir = std::env::temp_dir().join("gazec-update");
     take_last_error_in(&dir)
 }
 
@@ -192,12 +192,12 @@ pub fn after_exit(setup: &Path, relaunch: bool) -> bool {
         Command::new(system_powershell())
             .args(["-NoProfile", "-NonInteractive", "-Command"])
             .arg(include_str!("installer/update.ps1"))
-            .env("WINC_UPDATE_PARENT", std::process::id().to_string())
-            .env("WINC_UPDATE_SETUP", setup)
-            .env("WINC_UPDATE_SHA256", digest)
-            .env("WINC_UPDATE_EXE", exe)
-            .env("WINC_UPDATE_KIND", kind.name())
-            .env("WINC_UPDATE_RELAUNCH", if relaunch { "1" } else { "0" })
+            .env("GAZEC_UPDATE_PARENT", std::process::id().to_string())
+            .env("GAZEC_UPDATE_SETUP", setup)
+            .env("GAZEC_UPDATE_SHA256", digest)
+            .env("GAZEC_UPDATE_EXE", exe)
+            .env("GAZEC_UPDATE_KIND", kind.name())
+            .env("GAZEC_UPDATE_RELAUNCH", if relaunch { "1" } else { "0" })
             .env_remove("PSModulePath")
             .creation_flags(0x0800_0000)
             .stdin(Stdio::null())
@@ -213,7 +213,7 @@ pub fn after_exit(setup: &Path, relaunch: bool) -> bool {
             if let Some(dir) = setup.parent() {
                 let _ = std::fs::write(dir.join("install-error.log"), &e);
             }
-            eprintln!("winc: 无法运行安装包：{e}");
+            eprintln!("gazec: 无法运行安装包：{e}");
             false
         }
     }

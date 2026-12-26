@@ -153,7 +153,7 @@ fn open_document(
     }
     let spawn = |task: Box<dyn FnOnce() + Send>| {
         let _ = (std::thread::Builder::new())
-            .name("winc-pdf-outline".to_owned())
+            .name("gazec-pdf-outline".to_owned())
             .spawn(task);
     };
     let remote = winc_backend::is_remote(path);
@@ -673,7 +673,7 @@ impl App {
         let glyphs = super::images::system_glyphs();
         // 系统的 PDF 对象只能在打开它的线程上使用：文档在线程里打开，请求通道关闭时线程结束。
         let spawned = std::thread::Builder::new()
-            .name("winc-pdf".to_owned())
+            .name("gazec-pdf".to_owned())
             .spawn(move || {
                 let document = match open_document(&path, is_pptx, glyphs, outline) {
                     Ok(document) => document,

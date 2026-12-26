@@ -429,7 +429,7 @@ impl App {
             (Ok(peer), Some(settings)) => {
                 let hello = Json::object([
                     ("protocol", Json::Number(PROTOCOL)),
-                    ("version", Json::String(winc_version::VERSION.to_owned())),
+                    ("version", Json::String(winc_version::PLUGIN_API.to_owned())),
                     ("capabilities", messages::capabilities()),
                     ("plugin", Json::String(plugin.clone())),
                     (

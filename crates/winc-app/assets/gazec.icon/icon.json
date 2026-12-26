@@ -1,0 +1,41 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : {
+        "linear-gradient" : [
+          "srgb:0.11765,0.12157,0.14118,1.00000",
+          "srgb:0.01961,0.01961,0.02745,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "cursor.svg",
+          "name" : "Cursor"
+        },
+        {
+          "glass" : true,
+          "image-name" : "g-body.svg",
+          "name" : "G Body"
+        }
+      ],
+      "name" : "Gazec",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.45
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.08
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}

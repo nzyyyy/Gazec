@@ -1,3 +1,9 @@
+Gazec
+https://github.com/nzyyyy/Gazec
+
+Modified on 2026-12-26 for macOS, with separate application identity, artwork,
+configuration, command-line tools and packaging. Derived from Winc.
+
 winc
 Copyright 2026 Chenyme and DEEIX AI
 

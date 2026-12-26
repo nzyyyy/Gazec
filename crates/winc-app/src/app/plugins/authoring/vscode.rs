@@ -200,7 +200,7 @@ pub(super) fn run(
         }
     };
     let id = plugin_id(&extension);
-    let output = output.map_or_else(|| PathBuf::from(format!("{id}-winc")), Path::to_path_buf);
+    let output = output.map_or_else(|| PathBuf::from(format!("{id}-gazec")), Path::to_path_buf);
     if let Err(message) = vacant(&output) {
         let _ = writeln!(err, "{message}");
         return EXIT_UNREADABLE;
@@ -397,7 +397,7 @@ fn manifest(extension: &Extension, id: &str, result: &Output) -> String {
         format!("  \"id\": {}", quote(id.to_owned())),
         format!("  \"name\": {}", quote(name)),
         format!("  \"version\": {}", quote(version)),
-        format!("  \"winc\": \">={}\"", winc_version::VERSION),
+        format!("  \"winc\": \">={}\"", winc_version::PLUGIN_API),
     ];
     if let Some(description) = field("description").filter(|text| !text.trim().is_empty()) {
         lines.push(format!("  \"description\": {}", quote(description)));

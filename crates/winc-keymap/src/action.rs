@@ -45,7 +45,7 @@ pub enum Action {
     ExportSettings,
     /// 打开全局配置文件（`config.json`）。
     OpenConfigFile,
-    /// 打开或新建当前项目的配置文件（`.winc/config.json`）。
+    /// 打开或新建当前项目的配置文件（`.gazec/config.json`）。
     OpenProjectConfigFile,
     ImportSettings,
     ReleaseNotes,

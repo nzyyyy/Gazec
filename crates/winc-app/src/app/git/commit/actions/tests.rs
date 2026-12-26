@@ -16,7 +16,7 @@ impl App {
 fn unmarked_conflicts_are_not_committed_without_asking() {
     for staging in [false, true] {
         let mut app = App::for_test(Default::default(), Default::default());
-        let root = std::env::temp_dir().join("winc-unmarked-conflict");
+        let root = std::env::temp_dir().join("gazec-unmarked-conflict");
         let path = root.join("image.png");
         app.git.root = Some(root);
         app.git.status = Some(Status {

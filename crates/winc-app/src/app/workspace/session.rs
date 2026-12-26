@@ -1211,7 +1211,7 @@ fn system_recents_changed(previous: &State, next: &State) -> bool {
 /// 状态文件没能写入时在标准错误输出原因。
 fn report_state_error(result: &std::io::Result<()>) {
     if let Err(e) = result {
-        eprintln!("winc: 无法记下最近打开的目录：{e}");
+        eprintln!("gazec: 无法记下最近打开的目录：{e}");
     }
 }
 

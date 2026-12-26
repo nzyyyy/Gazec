@@ -16,10 +16,10 @@ fn placeholders_stay_one_argument() {
         expand("{file}:{file}", Path::new("a"), None, None),
         OsString::from("a:a")
     );
-    let temp = Path::new("/tmp/.winc 1.fs");
+    let temp = Path::new("/tmp/.gazec 1.fs");
     assert_eq!(
         expand("--out={temp-file}", file, Some(temp), None),
-        OsString::from("--out=/tmp/.winc 1.fs")
+        OsString::from("--out=/tmp/.gazec 1.fs")
     );
     assert_eq!(expand("{temp-file}", file, None, None), "{temp-file}");
 }

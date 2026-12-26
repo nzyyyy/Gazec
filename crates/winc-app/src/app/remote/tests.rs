@@ -187,12 +187,12 @@ Host -oProxyCommand=x a;b
     assert!(wild("", "") && wild("**", ""));
 }
 
-/// 经真实的 `ssh` 连接并取得主目录：需要环境变量 `WINC_TEST_SSH_TARGET`（免输入即可登录的
-/// 主机）和 `WINC_SERVER_DIR`（其中有该主机所用系统的服务进程）。
+/// 经真实的 `ssh` 连接并取得主目录：需要环境变量 `GAZEC_TEST_SSH_TARGET`（免输入即可登录的
+/// 主机）和 `GAZEC_SERVER_DIR`（其中有该主机所用系统的服务进程）。
 #[test]
 #[ignore = "需要一台可以免输入登录的主机"]
 fn over_ssh() {
-    let target = Target::new(&std::env::var("WINC_TEST_SSH_TARGET").unwrap()).unwrap();
+    let target = Target::new(&std::env::var("GAZEC_TEST_SSH_TARGET").unwrap()).unwrap();
     let progress: programs::Progress = Arc::new(|_| {});
     let failed = Arc::default();
     let visit = |folder| {
@@ -228,7 +228,7 @@ fn over_ssh() {
         winc_backend::virtual_path(&target, b"/winc/no/such/folder")
     );
     assert_eq!((found, nearest), (home.clone(), root));
-    let gone = home.join(".ssh/winc-no-such-folder/inner");
+    let gone = home.join(".ssh/gazec-no-such-folder/inner");
     let gone = winc_backend::locate(&gone).unwrap().path;
     let gone = String::from_utf8_lossy(&gone).into_owned();
     let missing = visit(&gone);
@@ -240,7 +240,7 @@ fn over_ssh() {
     // 那台主机上登录 shell 的 `PATH` 和按名字查找程序：格式化工具由此找到。
     let path = winc_editor::remote_env::login_path(&home).unwrap();
     assert!(path.split(':').any(|dir| dir == "/usr/bin"), "{path}");
-    let names = ["sh".to_owned(), "winc-no-such-tool".to_owned()];
+    let names = ["sh".to_owned(), "gazec-no-such-tool".to_owned()];
     let found = winc_editor::remote_env::find_programs(&target, &names).unwrap();
     let sh = found[0].as_deref().unwrap();
     assert!(sh.is_absolute() && sh.ends_with("sh"), "{}", sh.display());

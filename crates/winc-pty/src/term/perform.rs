@@ -255,7 +255,7 @@ impl Perform for Emulator {
             }
             // 终端名称与版本报告（XTVERSION）。
             ([b'>'], 'q') => {
-                self.respond(&format!("\x1bP>|winc {}\x1b\\", winc_version::VERSION));
+                self.respond(&format!("\x1bP>|gazec {}\x1b\\", winc_version::VERSION));
             }
             // 设置滚动区域（DECSTBM），参数行号从 1 起。
             ([], 'r') => {
@@ -438,7 +438,7 @@ impl Perform for Emulator {
                 let body = join(params.get(3..).unwrap_or_default());
                 self.notify(title, body);
             }
-            b"777" if params.get(1) == Some(&&b"winc-open"[..]) => self.shell_open(params),
+            b"777" if params.get(1) == Some(&&b"gazec-open"[..]) => self.shell_open(params),
             b"10" | b"11" | b"12" if params.get(1) == Some(&&b"?"[..]) => {
                 let Some(theme) = self.theme else {
                     return;

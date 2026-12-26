@@ -1,6 +1,6 @@
 //! Windows 原生交互式 shell 的 Python 环境：启动前将环境的程序目录加入环境变量。
 //!
-//! 加载用户为项目选择的环境（`WINC_PYTHON_ENV`，虚拟环境或 conda 环境），没有选择时探测启动目录
+//! 加载用户为项目选择的环境（`GAZEC_PYTHON_ENV`，虚拟环境或 conda 环境），没有选择时探测启动目录
 //! 中的 `.venv`、`venv`；不读取激活脚本，不影响 WSL、SSH 或运行配置。
 
 use std::path::{Path, PathBuf};
@@ -34,16 +34,16 @@ pub(super) fn activate(cwd: &[u8], program: &[u8], args: &[Vec<u8>], env: &mut E
     if !args.is_empty() || !shell.iter().any(|shell| name.eq_ignore_ascii_case(shell)) {
         return;
     }
-    // `WINC_PYTHON=0` 表示用户没有允许为这个目录加载环境；原生 shell 没有集成脚本删除它们。
+    // `GAZEC_PYTHON=0` 表示用户没有允许为这个目录加载环境；原生 shell 没有集成脚本删除它们。
     let allowed = !env
         .iter()
-        .any(|(key, value)| key == b"WINC_PYTHON" && value == b"0");
+        .any(|(key, value)| key == b"GAZEC_PYTHON" && value == b"0");
     let chosen = (env.iter())
-        .find(|(key, _)| key == b"WINC_PYTHON_ENV")
+        .find(|(key, _)| key == b"GAZEC_PYTHON_ENV")
         .and_then(|(_, value)| std::str::from_utf8(value).ok())
         .map(PathBuf::from)
         .filter(|root| root.is_absolute());
-    env.retain(|(key, _)| key != b"WINC_PYTHON" && key != b"WINC_PYTHON_ENV");
+    env.retain(|(key, _)| key != b"GAZEC_PYTHON" && key != b"GAZEC_PYTHON_ENV");
     if !allowed {
         return;
     }

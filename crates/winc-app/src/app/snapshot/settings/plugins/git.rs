@@ -68,7 +68,7 @@ pub(super) fn temp_dirs(root: &Path) -> Vec<PathBuf> {
     entries
         .filter_map(Result::ok)
         .filter(|entry| {
-            entry.kind.is_dir() && entry.name.to_string_lossy().starts_with("~winc-plugin-")
+            entry.kind.is_dir() && entry.name.to_string_lossy().starts_with("~gazec-plugin-")
         })
         .map(|entry| entry.path())
         .collect()

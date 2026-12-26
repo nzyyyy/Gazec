@@ -115,9 +115,9 @@ impl App {
     pub(in crate::app) fn config_kind(&self, path: &Path) -> Option<Kind> {
         Some(if self.store.config_path.as_deref() == Some(path) {
             Kind::User
-        } else if path.ends_with(".winc/config.json") {
+        } else if path.ends_with(".gazec/config.json") {
             Kind::Project
-        } else if path.ends_with(".winc/run.json") {
+        } else if path.ends_with(".gazec/run.json") {
             Kind::Run
         } else {
             return None;
@@ -375,7 +375,7 @@ fn diagnostic(problem: &ConfigProblem) -> Diagnostic {
         },
         severity: Some(Severity::Warning),
         message: format!("{}  {}", problem.field, problem.message),
-        source: Some("Winc".into()),
+        source: Some("Gazec".into()),
         code: None,
         tags: Default::default(),
         data: None,

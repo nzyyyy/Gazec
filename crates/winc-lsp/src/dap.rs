@@ -180,7 +180,7 @@ impl Client {
         };
         let reply = send.clone();
         std::thread::Builder::new()
-            .name("winc-dap".into())
+            .name("gazec-dap".into())
             .spawn(move || {
                 if let Err(error) = work(reply, &input, &out) {
                     out.shared.kill();
@@ -235,7 +235,7 @@ impl Drop for Client {
         self.shared.stopped.store(true, Ordering::SeqCst);
         let shared = Arc::clone(&self.shared);
         let _ = std::thread::Builder::new()
-            .name("winc-dap-stop".into())
+            .name("gazec-dap-stop".into())
             .spawn(move || shared.kill());
     }
 }
@@ -270,7 +270,7 @@ fn run(
         return Ok(());
     }
     let shared = Arc::clone(&out.shared);
-    let log = spawn("winc-dap-stderr", move || keep_log(stderr, &shared.log))?;
+    let log = spawn("gazec-dap-stderr", move || keep_log(stderr, &shared.log))?;
     let (reader, writer): (Box<dyn Read + Send>, Box<dyn Write + Send>) = if listens {
         let mut stdout = BufReader::new(stdout);
         let port = listening_port(&mut stdout, &out.shared)?;
@@ -279,7 +279,7 @@ fn run(
         stream.set_nodelay(true)?;
         let events = out.clone();
         // 程序与适配器共用标准输出时，其余的输出是程序的。
-        spawn("winc-dap-stdout", move || forward_output(stdout, &events))?;
+        spawn("gazec-dap-stdout", move || forward_output(stdout, &events))?;
         (Box::new(stream.try_clone()?), Box::new(Port(stream, stdin)))
     } else {
         (stdout, stdin)
@@ -302,7 +302,7 @@ fn exchange(
     out: &Events,
 ) -> io::Result<()> {
     let events = out.clone();
-    spawn("winc-dap-reader", move || {
+    spawn("gazec-dap-reader", move || {
         let result = read(BufReader::new(reader), &reply, &events);
         let until = Instant::now() + DRAIN;
         while log.as_ref().is_some_and(|log| !log.is_finished()) && Instant::now() < until {
@@ -361,7 +361,7 @@ impl Drop for Port {
 fn listening_port(stdout: &mut impl BufRead, shared: &Arc<Shared>) -> io::Result<u16> {
     let (done, waiting) = channel::<()>();
     let timer = Arc::clone(shared);
-    spawn("winc-dap-timeout", move || {
+    spawn("gazec-dap-timeout", move || {
         if waiting.recv_timeout(LISTEN) == Err(std::sync::mpsc::RecvTimeoutError::Timeout) {
             timer.kill();
         }

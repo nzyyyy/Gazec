@@ -17,7 +17,7 @@ pub(in crate::app) fn check_manifest(text: &str) -> Vec<winc_config::plugin::aut
     use winc_keymap::Action;
     winc_config::plugin::authoring::check_with(
         text,
-        winc_version::VERSION,
+        winc_version::PLUGIN_API,
         &|id| Action::from_id(id).is_some(),
         &|id| Action::editor_step(id).is_some(),
     )

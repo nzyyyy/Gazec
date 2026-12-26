@@ -371,7 +371,7 @@ pub(super) fn listen_unattended(remember: bool) -> Option<Listener> {
 /// 在后台线程中删除全部已保存的凭据。
 pub(in crate::app) fn forget_credentials() {
     let _ = std::thread::Builder::new()
-        .name("winc-credentials".into())
+        .name("gazec-credentials".into())
         .spawn(|| {
             crate::credentials::forget_all();
         });

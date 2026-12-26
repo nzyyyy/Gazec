@@ -457,7 +457,7 @@ fn http_response_json_body_is_pretty_printed() {
         status_line: "HTTP/1.1 200 OK".into(),
         status: 200,
         headers: vec![("Content-Type".into(), "application/json".into())],
-        body: br#"{"name":"winc","tags":["http",true]}"#.to_vec(),
+        body: br#"{"name":"gazec","tags":["http",true]}"#.to_vec(),
         elapsed: Duration::ZERO,
     };
     assert_eq!(
@@ -467,7 +467,7 @@ fn http_response_json_body_is_pretty_printed() {
             "Content-Type: application/json\n",
             "\n",
             "{\n",
-            "  \"name\": \"winc\",\n",
+            "  \"name\": \"gazec\",\n",
             "  \"tags\": [\n",
             "    \"http\",\n",
             "    true\n",

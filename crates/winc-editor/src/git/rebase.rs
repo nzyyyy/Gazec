@@ -293,7 +293,7 @@ impl Git {
             let out = self.run(&mut command, STATUS_TIMEOUT, &cancel)?;
             Ok(String::from_utf8_lossy(&out).trim().to_owned())
         };
-        let todo_path = path_of("winc-rebase-todo")?;
+        let todo_path = path_of("gazec-rebase-todo")?;
         let local = crate::host::resolve(root, &todo_path);
         let branches = self.stacked_branches(root, &cancel)?;
         let todo = rebase_todo(steps, &branches, base.is_none());
